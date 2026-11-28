@@ -1,5 +1,9 @@
 <template>
-  <main>
-    <h1>Jacob Clark</h1>
-  </main>
+  <main class="home"></main>
 </template>
+
+<style scoped>
+.home {
+  padding-block: var(--space-6);
+}
+</style>

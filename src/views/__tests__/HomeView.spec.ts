@@ -3,8 +3,8 @@ import { mount } from '@vue/test-utils'
 import HomeView from '../HomeView.vue'
 
 describe('HomeView', () => {
-  it('renders the name as the page heading', () => {
+  it('renders the main landmark', () => {
     const wrapper = mount(HomeView)
-    expect(wrapper.get('h1').text()).toBe('Jacob Clark')
+    expect(wrapper.find('main').exists()).toBe(true)
   })
 })

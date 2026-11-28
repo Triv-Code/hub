@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
-import ThemeControl from './features/theme/ThemeControl.vue'
+import SiteHeader from './components/SiteHeader.vue'
 </script>
 
 <template>
-  <div class="theme-bar">
-    <ThemeControl />
+  <div class="page">
+    <SiteHeader />
+    <RouterView />
   </div>
-  <RouterView />
 </template>
 
 <style scoped>
-.theme-bar {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--space-4) var(--space-5);
+.page {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: var(--space-5);
 }
 </style>
