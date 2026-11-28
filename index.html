@@ -4,6 +4,20 @@
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Apply a saved theme before the page first draws, so it never flashes
+      // the wrong theme. The key must match THEME_STORAGE_KEY in
+      // src/features/theme/useTheme.ts.
+      try {
+        const savedTheme = localStorage.getItem('hub:theme')
+        if (savedTheme === 'paper' || savedTheme === 'ink') {
+          document.documentElement.dataset.theme = savedTheme
+        }
+      } catch {
+        // Storage blocked: the page follows the OS instead.
+      }
+    </script>
     <title>Jacob Clark</title>
   </head>
   <body>
