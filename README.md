@@ -1,54 +1,27 @@
 # hub
 
-This template should help get you started developing with Vue 3 in Vite.
+My personal site: one place for my projects, resume, and links.
 
-## Recommended IDE Setup
+**Status:** in progress, built step by step in the open.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Stack
 
-## Recommended Browser Setup
+Vite · Vue 3 (Composition API, `<script setup>`) · TypeScript (strict) · Vue Router · Vitest
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+This is also my first project in Vue 3 and TypeScript, coming from several years of Vue 2.
 
-## Type Support for `.vue` Imports in TS
+## How it's built
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+I'm building this with [Claude Code](https://claude.com/claude-code) as a pair programmer. Every change is planned first, and I review each diff before it's committed. Commits that Claude helped write carry a `Co-Authored-By: Claude` trailer.
 
-## Customize configuration
+## Running it locally
 
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Requires Node 22.18+ or 24.12+.
 
 ```sh
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
+npm run dev        # start the dev server
+npm run test:unit  # run tests (Vitest)
+npm run lint       # oxlint + ESLint
+npm run build      # type-check and build for production
 ```

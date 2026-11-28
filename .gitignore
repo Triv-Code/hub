@@ -37,3 +37,12 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Environment files (secrets stay local; .env.example may be committed)
+.env
+.env.*
+!.env.example
+
+# Local-only project notes
+CLAUDE.md
+hub-brief.md
