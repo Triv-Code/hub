@@ -1,0 +1,22 @@
+/*
+ * Self-hosted fonts (Fontsource; licenses ship inside each package).
+ * Both mono faces are loaded, but browsers only download a font once
+ * something uses it, so the unused one costs a few lines of CSS only.
+ * Switch the display face by changing --font-display below.
+ */
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/700.css';
+@import '@fontsource-variable/literata/wght.css';
+@import '@fontsource-variable/literata/wght-italic.css';
+
+:root {
+  --font-courier: 'Courier Prime', 'Courier New', monospace;
+  --font-plex: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-literata: 'Literata Variable', Georgia, serif;
+
+  --font-display: var(--font-courier);
+  --font-body: var(--font-literata);
+}
