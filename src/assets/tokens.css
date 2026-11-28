@@ -34,12 +34,13 @@
   --color-on-accent: light-dark(var(--cream), var(--charcoal));
   --color-focus: var(--color-accent);
 
-  /* Type */
-  --text-sm: 0.875rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: clamp(2rem, 1.6rem + 2vw, 2.75rem);
+  /* Type: a 1.25 (major third) scale from the 17px body size.
+     Each step is the one below it × 1.25; sm is rounded up for legibility. */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1.0625rem; /* 17px, body */
+  --text-lg: 1.328rem; /* ~21px, h3 */
+  --text-xl: 1.66rem; /* ~27px, h2 */
+  --text-2xl: clamp(2.075rem, 1.7rem + 1.6vw, 2.594rem); /* ~33–42px, h1 */
   --leading-tight: 1.2;
   --leading-body: 1.65;
   --measure: 34em; /* comfortable line length for body text */
