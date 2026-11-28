@@ -2,6 +2,7 @@
 import CoverImage from '@/components/CoverImage.vue'
 import HomeCard from '@/components/HomeCard.vue'
 import { nowReading, nowSpinning } from '@/content/now'
+import { profile } from '@/content/profile'
 import { projects, type ProjectStatus } from '@/content/portfolio'
 import { resumeHighlights } from '@/content/resumeHighlights'
 
@@ -14,6 +15,18 @@ const statusLabels: Record<ProjectStatus, string> = {
 
 <template>
   <main class="home">
+    <section class="intro" aria-label="About me">
+      <div class="bio">
+        <p v-for="paragraph in profile.bio" :key="paragraph">{{ paragraph }}</p>
+      </div>
+      <dl class="glance">
+        <div v-for="fact in profile.glance" :key="fact.label" class="fact">
+          <dt>{{ fact.label }}</dt>
+          <dd>{{ fact.value }}</dd>
+        </div>
+      </dl>
+    </section>
+
     <div class="grid">
       <HomeCard title="Portfolio">
         <ul class="list">
@@ -62,6 +75,57 @@ const statusLabels: Record<ProjectStatus, string> = {
   padding-block: var(--space-4) var(--space-8);
 }
 
+.intro {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  padding-block: var(--space-4) var(--space-6);
+  border-bottom: var(--border-width) solid var(--color-rule);
+}
+
+.bio p {
+  max-width: none;
+}
+
+.bio p + p {
+  margin-top: var(--space-4);
+}
+
+.glance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fact dt {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.fact dd {
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  /* Wider bio column, offset from the card grid's centered divider on purpose */
+  .intro {
+    grid-template-columns: 2fr 1fr;
+    gap: 0;
+  }
+
+  .bio {
+    padding-right: var(--space-6);
+    border-right: var(--border-width) solid var(--color-rule);
+  }
+
+  .glance {
+    padding-left: var(--space-6);
+  }
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -84,8 +148,18 @@ const statusLabels: Record<ProjectStatus, string> = {
     border-top: var(--border-width) solid var(--color-rule);
   }
 
+  /* Vertical divider stops short of the horizontal rules, like the intro's */
   .grid > :nth-child(odd) {
+    position: relative;
     padding-right: var(--space-6);
+  }
+
+  .grid > :nth-child(odd)::after {
+    content: '';
+    position: absolute;
+    top: var(--space-6);
+    right: 0;
+    bottom: var(--space-6);
     border-right: var(--border-width) solid var(--color-rule);
   }
 
