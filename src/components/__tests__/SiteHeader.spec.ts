@@ -25,7 +25,7 @@ describe('SiteHeader', () => {
 
       expect(wrapper.findAll('h1')).toHaveLength(1)
       expect(wrapper.get('h1').text()).toBe('Jacob Clark')
-      expect(wrapper.get('.title').text()).toBe('Software Engineer')
+      expect(wrapper.get('.title').text()).toBe('Software Engineer · Front-end focused full-stack')
     })
   })
 
