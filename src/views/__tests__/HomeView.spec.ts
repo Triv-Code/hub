@@ -8,6 +8,32 @@ describe('HomeView', () => {
     expect(wrapper.find('main').exists()).toBe(true)
   })
 
+  it('shows the bio above the cards, one paragraph per entry', () => {
+    const wrapper = mount(HomeView)
+    const bio = wrapper.get('section[aria-label="About me"]')
+    const paragraphs = bio.findAll('p')
+
+    expect(paragraphs).toHaveLength(2)
+    expect(paragraphs[0]!.text()).toMatch(/^I'm a front-end focused full-stack engineer/)
+    expect(paragraphs[1]!.text()).toBe(
+      'Before software, I worked in photography and design, so I care how things look and feel.',
+    )
+  })
+
+  it('shows the at-a-glance facts as label/value pairs', () => {
+    const wrapper = mount(HomeView)
+    const facts = wrapper
+      .get('dl')
+      .findAll('.fact')
+      .map((fact) => ({
+        label: fact.get('dt').text(),
+        value: fact.get('dd').text(),
+      }))
+
+    expect(facts.map((fact) => fact.label)).toEqual(['Focus', 'Stack', 'Learning', 'Open to'])
+    expect(facts[2]!.value).toBe('Vue 3 · TypeScript · React')
+  })
+
   it('shows the four cards in order, each an article named by its h2', () => {
     const wrapper = mount(HomeView)
     const cards = wrapper.findAll('article')
