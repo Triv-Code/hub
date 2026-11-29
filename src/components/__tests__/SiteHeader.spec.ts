@@ -47,11 +47,18 @@ describe('SiteHeader', () => {
   })
 
   describe('profile links', () => {
+    it('carries a short URL for print, without the scheme or www', async () => {
+      const wrapper = await mountAt('/')
+      const urls = wrapper.findAll('.link-url').map((url) => url.text())
+
+      expect(urls).toEqual(['github.com/Triv-Code', 'linkedin.com/in/jacobclarkdev'])
+    })
+
     it('links to the real GitHub and LinkedIn profiles in the same tab', async () => {
       const wrapper = await mountAt('/')
       const nav = wrapper.get('nav[aria-label="Profile links"]')
       const links = nav.findAll('a').map((link) => ({
-        label: link.text(),
+        label: link.get('.link-label').text(),
         href: link.attributes('href'),
         target: link.attributes('target'),
       }))
