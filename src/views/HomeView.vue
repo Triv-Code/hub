@@ -45,7 +45,9 @@ const statusLabels: Record<ProjectStatus, string> = {
         <ul class="list highlights">
           <li v-for="highlight in resumeHighlights" :key="highlight">{{ highlight }}</li>
         </ul>
-        <RouterLink to="/resume" class="card-link">View full resume →</RouterLink>
+        <RouterLink to="/resume" class="card-link">
+          View full resume <span aria-hidden="true">→</span>
+        </RouterLink>
       </HomeCard>
 
       <HomeCard title="Now Reading">
