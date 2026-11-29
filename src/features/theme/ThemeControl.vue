@@ -50,6 +50,11 @@ const options: { value: ThemePreference; label: string }[] = [
 
 .option {
   position: relative;
+  display: inline-grid;
+  place-items: center;
+  /* At least 24×24px to click or tap (WCAG 2.2 target size) */
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   cursor: pointer;
 }
 
