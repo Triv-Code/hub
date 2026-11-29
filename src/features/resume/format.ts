@@ -1,4 +1,4 @@
-import type { ResumeWork } from './types'
+import type { ResumeLocation, ResumeWork } from './types'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -14,6 +14,12 @@ export function formatResumeDate(isoDate: string): string {
 
   const name = MONTHS[Number(month) - 1]
   return name ? `${name} ${year}` : isoDate
+}
+
+/** { city: 'Louisville', region: 'KY' } → "Louisville, KY". Missing parts are skipped. */
+export function formatLocation(location: ResumeLocation | undefined): string {
+  if (!location) return ''
+  return [location.city, location.region].filter(Boolean).join(', ')
 }
 
 /** "Apr 2024 – Nov 2026", or "Apr 2024 – Present" when there's no end date. */

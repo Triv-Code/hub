@@ -31,9 +31,10 @@ describe('resume data', () => {
 })
 
 describe('profile (built from the resume)', () => {
-  it('takes name and title from basics', () => {
+  it('takes name, title, and location from basics', () => {
     expect(profile.name).toBe(resume.basics.name)
     expect(profile.title).toBe(resume.basics.label)
+    expect(profile.location).toBe('Louisville, KY')
   })
 
   it('takes its links from the resume profiles', () => {

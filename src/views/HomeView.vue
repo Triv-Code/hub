@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import CoverImage from '@/components/CoverImage.vue'
 import HomeCard from '@/components/HomeCard.vue'
 import { nowReading, nowSpinning } from '@/content/now'
@@ -44,7 +45,7 @@ const statusLabels: Record<ProjectStatus, string> = {
         <ul class="list highlights">
           <li v-for="highlight in resumeHighlights" :key="highlight">{{ highlight }}</li>
         </ul>
-        <p class="coming-soon">View full resume → <span class="note">(coming soon)</span></p>
+        <RouterLink to="/resume" class="card-link">View full resume →</RouterLink>
       </HomeCard>
 
       <HomeCard title="Now Reading">
@@ -185,15 +186,16 @@ const statusLabels: Record<ProjectStatus, string> = {
   font-size: var(--text-base);
 }
 
-.status,
-.coming-soon {
+.status {
   font-family: var(--font-display);
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
 
-.coming-soon {
+.card-link {
   margin-top: auto;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
 }
 
 .media-title {
