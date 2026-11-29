@@ -29,7 +29,9 @@ const showLocation = computed(() => Boolean(route.meta.showLocation && profile.l
                 <span class="link-url">{{ link.href.replace(/^https?:\/\/(www\.)?/, '') }}</span>
               </a>
             </li>
-            <li class="coming-soon">Contact <span class="note">(coming soon)</span></li>
+            <li class="contact">
+              <RouterLink :to="{ name: 'contact' }">Contact</RouterLink>
+            </li>
           </ul>
         </nav>
         <!-- Pages can place their own actions here with <Teleport to="#header-page-actions"> -->
@@ -93,14 +95,6 @@ const showLocation = computed(() => Boolean(route.meta.showLocation && profile.l
   list-style: none;
   font-family: var(--font-display);
   font-size: var(--text-base);
-}
-
-.coming-soon {
-  color: var(--color-muted);
-}
-
-.note {
-  font-size: var(--text-sm);
 }
 
 @media (min-width: 48rem) {
@@ -167,7 +161,7 @@ const showLocation = computed(() => Boolean(route.meta.showLocation && profile.l
     display: inline;
   }
 
-  .coming-soon,
+  .contact,
   fieldset {
     display: none;
   }

@@ -73,7 +73,7 @@ describe('BaseModal', () => {
 
       await modal.get('.modal-close').trigger('click')
 
-      expect(modal.get('.modal-close').text()).toBe('Close')
+      expect(modal.get('.modal-close').attributes('aria-label')).toBe('Close')
       expect(modal.emitted('close')).toHaveLength(1)
     })
 
@@ -120,6 +120,15 @@ describe('BaseModal', () => {
 
       expect(document.activeElement).toBe(main)
       expect(main.getAttribute('tabindex')).toBe('-1')
+    })
+
+    it('does not ask to close again when it closes the dialog itself', async () => {
+      const modal = mountModal(true)
+
+      modal.unmount()
+      wrapper = undefined
+
+      expect(modal.emitted('close')).toBeUndefined()
     })
 
     it('unlocks scroll if removed while open', () => {
