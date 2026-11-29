@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { profile } from '@/content/profile'
 import HomeView from '../views/HomeView.vue'
 
@@ -13,21 +13,32 @@ declare module 'vue-router' {
   }
 }
 
+export const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    name: 'home',
+    component: HomeView,
+    children: [
+      {
+        // A child of home, so the contact modal always opens over the home page
+        path: 'contact',
+        name: 'contact',
+        component: () => import('../features/contact/ContactModal.vue'),
+        meta: { title: 'Contact' },
+      },
+    ],
+  },
+  {
+    path: '/resume',
+    name: 'resume',
+    component: () => import('../views/ResumeView.vue'),
+    meta: { title: 'Resume', hideThemeControl: true, showLocation: true },
+  },
+]
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: HomeView,
-    },
-    {
-      path: '/resume',
-      name: 'resume',
-      component: () => import('../views/ResumeView.vue'),
-      meta: { title: 'Resume', hideThemeControl: true, showLocation: true },
-    },
-  ],
+  routes,
 })
 
 router.afterEach((to) => {

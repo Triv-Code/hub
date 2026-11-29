@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import CoverImage from '@/components/CoverImage.vue'
 import HomeCard from '@/components/HomeCard.vue'
 import { nowReading, nowSpinning } from '@/content/now'
@@ -68,6 +68,8 @@ const statusLabels: Record<ProjectStatus, string> = {
         </template>
       </HomeCard>
     </div>
+
+    <RouterView />
   </main>
 </template>
 

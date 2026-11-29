@@ -2,9 +2,12 @@ import { describe, it, expect } from 'vitest'
 import { mount as mountComponent, RouterLinkStub } from '@vue/test-utils'
 import HomeView from '../HomeView.vue'
 
-// The Resume card links with RouterLink; a stub stands in for the router.
+// Stand-ins for the router: the Resume card's link, and the outlet the
+// contact modal renders into.
 const mount = (component: typeof HomeView) =>
-  mountComponent(component, { global: { stubs: { RouterLink: RouterLinkStub } } })
+  mountComponent(component, {
+    global: { stubs: { RouterLink: RouterLinkStub, RouterView: true } },
+  })
 
 describe('HomeView', () => {
   it('renders the main landmark', () => {

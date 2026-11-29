@@ -13,6 +13,9 @@ const emit = defineEmits<{
 const dialog = ref<HTMLDialogElement | null>(null)
 const titleId = useId()
 let returnFocusTo: HTMLElement | null = null
+// True while we close the dialog ourselves, so its `close` event isn't
+// mistaken for the browser closing it (which would ask the parent twice).
+let closingOurselves = false
 
 function show() {
   const element = dialog.value
@@ -25,7 +28,11 @@ function show() {
 
 function hide() {
   const element = dialog.value
-  if (element?.open) element.close()
+  if (element?.open) {
+    closingOurselves = true
+    element.close()
+    closingOurselves = false
+  }
   document.documentElement.style.overflow = ''
   restoreFocus()
 }
@@ -69,7 +76,7 @@ function onCancel(event: Event) {
 
 // Some browsers close the dialog on a repeated Esc anyway; keep the parent in sync.
 function onNativeClose() {
-  if (props.open) emit('close')
+  if (props.open && !closingOurselves) emit('close')
 }
 
 // A click on the dialog element itself (not its content) is a backdrop click.
@@ -90,7 +97,9 @@ function onClick(event: MouseEvent) {
     <div class="modal-content">
       <div class="modal-header">
         <h2 :id="titleId" class="modal-title">{{ title }}</h2>
-        <button type="button" class="modal-close" @click="emit('close')">Close</button>
+        <button type="button" class="modal-close" aria-label="Close" @click="emit('close')">
+          <span aria-hidden="true">✕</span>
+        </button>
       </div>
       <slot />
     </div>
@@ -99,6 +108,8 @@ function onClick(event: MouseEvent) {
 
 <style scoped>
 .modal {
+  /* The global reset zeroes margins; auto margins are what center a modal dialog */
+  margin: auto;
   width: 100%;
   max-width: 36rem;
   padding: 0;
@@ -132,13 +143,18 @@ function onClick(event: MouseEvent) {
 }
 
 .modal-close {
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-control-border);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
+  color: var(--color-accent);
+  font-size: var(--text-lg);
+  line-height: 1;
   cursor: pointer;
 }
 

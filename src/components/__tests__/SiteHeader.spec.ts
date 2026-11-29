@@ -11,6 +11,7 @@ async function mountAt(path: string) {
     routes: [
       { path: '/', name: 'home', component: { template: '<div />' } },
       { path: '/other', name: 'other', component: { template: '<div />' } },
+      { path: '/contact', name: 'contact', component: { template: '<div />' } },
       {
         path: '/document',
         name: 'document',
@@ -57,7 +58,7 @@ describe('SiteHeader', () => {
     it('links to the real GitHub and LinkedIn profiles in the same tab', async () => {
       const wrapper = await mountAt('/')
       const nav = wrapper.get('nav[aria-label="Profile links"]')
-      const links = nav.findAll('a').map((link) => ({
+      const links = nav.findAll('a[href^="https://"]').map((link) => ({
         label: link.get('.link-label').text(),
         href: link.attributes('href'),
         target: link.attributes('target'),
@@ -69,12 +70,12 @@ describe('SiteHeader', () => {
       ])
     })
 
-    it('shows Contact as plain "coming soon" text until the contact form exists', async () => {
+    it('links Contact to the contact form', async () => {
       const wrapper = await mountAt('/')
-      const contact = wrapper.get('.coming-soon')
+      const contact = wrapper.get('.contact a')
 
-      expect(contact.text()).toBe('Contact (coming soon)')
-      expect(contact.find('a, button').exists()).toBe(false)
+      expect(contact.text()).toBe('Contact')
+      expect(contact.attributes('href')).toBe('/contact')
     })
   })
 
