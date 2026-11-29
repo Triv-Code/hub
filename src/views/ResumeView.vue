@@ -14,6 +14,15 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
   <main class="resume">
     <h1 class="visually-hidden">Resume</h1>
 
+    <Teleport defer to="#header-page-actions">
+      <div class="download">
+        <button type="button" class="pdf-button" aria-disabled="true" aria-describedby="pdf-note">
+          Download PDF
+        </button>
+        <span id="pdf-note" class="pdf-note">PDF coming soon</span>
+      </div>
+    </Teleport>
+
     <section class="section" aria-labelledby="summary-heading">
       <h2 id="summary-heading" class="section-title">Summary</h2>
       <p class="summary">{{ basics.summary }}</p>
@@ -81,6 +90,30 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
 
 .summary {
   max-width: none;
+}
+
+.download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.pdf-button {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  cursor: not-allowed;
+}
+
+.pdf-note {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 
 .section {
@@ -170,5 +203,85 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
 .earlier {
   color: var(--color-muted);
   font-style: italic;
+}
+
+@media print {
+  /* Block layout on paper: Chrome won't keep flex items from splitting across pages */
+  .resume,
+  .section,
+  .company,
+  .positions,
+  .education,
+  .highlights,
+  .facts {
+    display: block;
+  }
+
+  .resume {
+    padding-block: 0;
+  }
+
+  .download {
+    display: none;
+  }
+
+  .section {
+    padding-block: 6pt;
+  }
+
+  .section-title {
+    margin-bottom: 4pt;
+    font-size: 11pt;
+  }
+
+  .company-name {
+    font-size: 10.5pt;
+  }
+
+  .company-meta {
+    margin-block: 2pt 4pt;
+    font-size: 9pt;
+  }
+
+  .position,
+  .school {
+    font-size: 9.5pt;
+  }
+
+  .position-dates,
+  .school-year {
+    font-size: 8.5pt;
+  }
+
+  .highlights {
+    margin-top: 4pt;
+    padding-left: 14pt;
+  }
+
+  .highlights li + li {
+    margin-top: 3pt;
+  }
+
+  /* Skills: label and keywords on one line */
+  .fact {
+    display: flex;
+    gap: 8pt;
+    align-items: baseline;
+  }
+
+  .fact + .fact {
+    margin-top: 2pt;
+  }
+
+  .fact dt {
+    flex: 0 0 12em;
+    white-space: nowrap;
+    font-size: 8pt;
+  }
+
+  .earlier {
+    margin-top: 4pt;
+    font-size: 9pt;
+  }
 }
 </style>

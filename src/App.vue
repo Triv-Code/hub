@@ -16,4 +16,11 @@ import SiteHeader from './components/SiteHeader.vue'
   margin-inline: auto;
   padding-inline: var(--space-5);
 }
+
+@media print {
+  .page {
+    max-width: none;
+    padding-inline: 0;
+  }
+}
 </style>

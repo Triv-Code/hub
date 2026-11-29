@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount as mountComponent } from '@vue/test-utils'
 import ResumeView from '../ResumeView.vue'
+
+// The PDF button is teleported into the site header; stubbing Teleport
+// renders it in place so these tests don't need the header on the page.
+const mount = (component: typeof ResumeView) =>
+  mountComponent(component, { global: { stubs: { teleport: true } } })
 
 describe('ResumeView', () => {
   it('has one h1, "Resume", hidden visually but kept for screen readers', () => {
@@ -54,6 +59,18 @@ describe('ResumeView', () => {
       expect(bullet.find('strong').exists()).toBe(true)
       expect(bullet.text()).not.toContain('**')
     })
+  })
+
+  it('shows Download PDF as reachable but unavailable, and says why', () => {
+    const wrapper = mount(ResumeView)
+    const button = wrapper.get('button.pdf-button')
+    const noteId = button.attributes('aria-describedby')
+
+    expect(button.text()).toBe('Download PDF')
+    expect(button.attributes('aria-disabled')).toBe('true')
+    // Not the `disabled` attribute, which would take it out of the tab order
+    expect(button.attributes('disabled')).toBeUndefined()
+    expect(wrapper.get(`#${noteId}`).text()).toBe('PDF coming soon')
   })
 
   it('never shows an email address or phone number', () => {
