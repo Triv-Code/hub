@@ -6,6 +6,8 @@ import ThemeControl from '@/features/theme/ThemeControl.vue'
 
 const route = useRoute()
 const isHome = computed(() => route.name === 'home')
+const showThemeControl = computed(() => !route.meta.hideThemeControl)
+const showLocation = computed(() => Boolean(route.meta.showLocation && profile.location))
 </script>
 
 <template>
@@ -14,6 +16,7 @@ const isHome = computed(() => route.name === 'home')
       <h1 v-if="isHome" class="name">{{ profile.name }}</h1>
       <RouterLink v-else to="/" class="name">{{ profile.name }}</RouterLink>
       <p class="title">{{ profile.title }}</p>
+      <p v-if="showLocation" class="location">{{ profile.location }}</p>
     </div>
 
     <div class="actions">
@@ -25,7 +28,7 @@ const isHome = computed(() => route.name === 'home')
           <li class="coming-soon">Contact <span class="note">(coming soon)</span></li>
         </ul>
       </nav>
-      <ThemeControl />
+      <ThemeControl v-if="showThemeControl" />
     </div>
   </header>
 </template>
@@ -54,6 +57,11 @@ const isHome = computed(() => route.name === 'home')
   margin-top: var(--space-1);
   font-family: var(--font-display);
   font-size: var(--text-lg);
+  color: var(--color-muted);
+}
+
+.location {
+  margin-top: var(--space-1);
   color: var(--color-muted);
 }
 

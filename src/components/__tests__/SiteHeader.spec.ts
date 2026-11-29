@@ -11,6 +11,12 @@ async function mountAt(path: string) {
     routes: [
       { path: '/', name: 'home', component: { template: '<div />' } },
       { path: '/other', name: 'other', component: { template: '<div />' } },
+      {
+        path: '/document',
+        name: 'document',
+        component: { template: '<div />' },
+        meta: { hideThemeControl: true, showLocation: true },
+      },
     ],
   })
   await router.push(path)
@@ -65,9 +71,20 @@ describe('SiteHeader', () => {
     })
   })
 
-  it('includes the Mode control', async () => {
+  it('includes the Mode control and no location by default', async () => {
     const wrapper = await mountAt('/')
 
     expect(wrapper.get('legend').text()).toBe('Mode:')
+    expect(wrapper.find('.location').exists()).toBe(false)
+  })
+
+  describe('on document-style pages (the resume)', () => {
+    it('hides the Mode control and shows the location, like a printed resume', async () => {
+      const wrapper = await mountAt('/document')
+
+      expect(wrapper.find('fieldset').exists()).toBe(false)
+      expect(wrapper.get('.location').text()).toBe('Louisville, KY')
+      expect(wrapper.find('nav[aria-label="Profile links"]').exists()).toBe(true)
+    })
   })
 })

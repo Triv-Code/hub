@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount as mountComponent, RouterLinkStub } from '@vue/test-utils'
 import HomeView from '../HomeView.vue'
+
+// The Resume card links with RouterLink; a stub stands in for the router.
+const mount = (component: typeof HomeView) =>
+  mountComponent(component, { global: { stubs: { RouterLink: RouterLinkStub } } })
 
 describe('HomeView', () => {
   it('renders the main landmark', () => {
@@ -63,13 +67,14 @@ describe('HomeView', () => {
     ])
   })
 
-  it('shows resume highlights, with the full resume marked as coming soon', () => {
+  it('shows resume highlights and links to the full resume', () => {
     const wrapper = mount(HomeView)
     const resume = wrapper.findAll('article')[1]!
+    const link = resume.getComponent(RouterLinkStub)
 
     expect(resume.findAll('li')).toHaveLength(3)
-    expect(resume.get('.coming-soon').text()).toBe('View full resume → (coming soon)')
-    expect(resume.find('a').exists()).toBe(false)
+    expect(link.text()).toBe('View full resume →')
+    expect(link.props('to')).toBe('/resume')
   })
 
   it('shows the current book and album', () => {

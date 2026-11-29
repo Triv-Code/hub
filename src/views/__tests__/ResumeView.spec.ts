@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import ResumeView from '../ResumeView.vue'
+
+describe('ResumeView', () => {
+  it('has one h1, "Resume", hidden visually but kept for screen readers', () => {
+    const wrapper = mount(ResumeView)
+
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    expect(wrapper.get('h1').text()).toBe('Resume')
+    expect(wrapper.get('h1').classes()).toContain('visually-hidden')
+  })
+
+  it('opens with the summary, then the other sections in order', () => {
+    const wrapper = mount(ResumeView)
+
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
+      'Summary',
+      'Experience',
+      'Skills',
+      'Education',
+    ])
+  })
+
+  it('names each section by its heading', () => {
+    const wrapper = mount(ResumeView)
+
+    wrapper.findAll('section').forEach((section) => {
+      expect(section.attributes('aria-labelledby')).toBe(section.get('h2').attributes('id'))
+    })
+  })
+
+  it('shows the company once, with all three positions and their dates', () => {
+    const wrapper = mount(ResumeView)
+    const positions = wrapper.findAll('.position').map((position) => ({
+      title: position.get('.position-title').text(),
+      dates: position.get('.position-dates').text(),
+    }))
+
+    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['Virtual Peaker'])
+    expect(positions).toEqual([
+      { title: 'Software Engineer', dates: 'Apr 2024 – Nov 2026' },
+      { title: 'Junior Software Developer', dates: 'Apr 2022 – Apr 2024' },
+      { title: 'Software Developer Intern', dates: 'Jan 2022 – Apr 2022' },
+    ])
+  })
+
+  it('renders each bullet with a bold lead-in and no leftover ** markers', () => {
+    const wrapper = mount(ResumeView)
+    const bullets = wrapper.findAll('.highlights li')
+
+    expect(bullets).toHaveLength(9)
+    bullets.forEach((bullet) => {
+      expect(bullet.find('strong').exists()).toBe(true)
+      expect(bullet.text()).not.toContain('**')
+    })
+  })
+
+  it('never shows an email address or phone number', () => {
+    const wrapper = mount(ResumeView)
+
+    expect(wrapper.html()).not.toMatch(/mailto:|tel:/)
+    expect(wrapper.text()).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/)
+    expect(wrapper.text()).not.toMatch(/\d{3}[-.\s]\d{3}[-.\s]\d{4}/)
+  })
+
+  it('lists skills and education', () => {
+    const wrapper = mount(ResumeView)
+
+    expect(wrapper.findAll('.facts dt').map((label) => label.text())).toEqual([
+      'Front end',
+      'Back end',
+      'Testing & tools',
+    ])
+    // Collapse whitespace the way the browser does when it renders the text.
+    const schools = wrapper.findAll('.school').map((school) => school.text().replace(/\s+/g, ' '))
+    expect(schools).toEqual([
+      'Code Louisville · Front-End Web Development 2021',
+      'Jefferson CTC · A.A.S., Photography / Design 2018',
+    ])
+    expect(wrapper.get('.earlier').text()).toContain('Before tech')
+  })
+})

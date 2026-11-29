@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { formatDateRange, formatResumeDate, groupWorkByCompany, parseHighlight } from '../format'
+import {
+  formatDateRange,
+  formatLocation,
+  formatResumeDate,
+  groupWorkByCompany,
+  parseHighlight,
+} from '../format'
 import type { ResumeWork } from '../types'
 
 describe('formatResumeDate', () => {
@@ -21,6 +27,19 @@ describe('formatResumeDate', () => {
     expect(formatResumeDate('2024-13')).toBe('2024-13')
     expect(formatResumeDate('spring 2020')).toBe('spring 2020')
     expect(formatResumeDate('')).toBe('')
+  })
+})
+
+describe('formatLocation', () => {
+  it('joins city and region', () => {
+    expect(formatLocation({ city: 'Louisville', region: 'KY', countryCode: 'US' })).toBe(
+      'Louisville, KY',
+    )
+  })
+
+  it('skips missing parts and handles no location', () => {
+    expect(formatLocation({ city: 'Louisville' })).toBe('Louisville')
+    expect(formatLocation(undefined)).toBe('')
   })
 })
 
