@@ -33,6 +33,8 @@
   --color-accent: light-dark(var(--olive), var(--shell-pink));
   --color-on-accent: light-dark(var(--cream), var(--charcoal));
   --color-focus: var(--color-accent);
+  /* Dims the page behind a modal: soot at 45% on paper, near-black at 60% on ink */
+  --color-backdrop: light-dark(rgb(31 29 26 / 45%), rgb(0 0 0 / 60%));
 
   /* Type: a 1.25 (major third) scale from the 17px body size.
      Each step is the one below it × 1.25; sm is rounded up for legibility. */
