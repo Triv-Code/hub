@@ -31,3 +31,9 @@ npm run preview    # build, then serve the production build locally
 ## Hosting
 
 The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) as static assets, configured in `wrangler.jsonc`. Any path that isn't a file serves `index.html`, so Vue Router handles `/resume` and `/contact` even on a refresh. Requests to `/api/*` go to the Worker in `worker/` instead. The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs the same setup in Cloudflare's runtime during `npm run dev` and `npm run preview`. Cloudflare builds and deploys `main` automatically, and pull requests get preview URLs.
+
+## Contact form
+
+The form posts to `/api/contact`, handled by the Worker in `worker/contact.ts`. It checks the honeypot, validates the fields with the same rules as the form (`src/features/contact/validateContact.ts`), verifies a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) token, and sends the message through [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/) with Reply-To set to the visitor.
+
+The inbox address is never in the repo or the site: it's the `CONTACT_DESTINATION` secret, set with `TURNSTILE_SECRET_KEY` in the Cloudflare dashboard (hub Worker > Settings > Variables and Secrets). Locally, `.dev.vars` supplies test values, Turnstile uses Cloudflare's always-pass test key, and emails are logged instead of sent.

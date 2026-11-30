@@ -4,20 +4,52 @@ import { createRouter, createWebHistory, type Router } from 'vue-router'
 import App from '@/App.vue'
 import { routes } from '@/router'
 import { installDialogStandIn } from '@/test/dialog'
+import type { ContactRequest } from '../api'
 import type { SendResult } from '../send'
+import type { TurnstileOptions } from '../turnstile'
 
 // Control when the (stubbed) send finishes, so "Sending…" can be checked.
 let finishSending: (result: SendResult) => void = () => {}
+const sent: ContactRequest[] = []
 vi.mock('../send', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../send')>()),
-  notConnectedSender: () => new Promise<SendResult>((resolve) => (finishSending = resolve)),
+  sendToWorker: (request: ContactRequest) => {
+    sent.push(request)
+    return new Promise<SendResult>((resolve) => (finishSending = resolve))
+  },
 }))
+
+// A stand-in for Cloudflare's Turnstile script: passes right away, and hands
+// out a new token each time the form asks for one.
+let tokens = 0
+const turnstileReset = vi.fn<() => void>()
+vi.mock('../turnstile', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../turnstile')>()
+  let issueToken = () => {}
+  return {
+    ...original,
+    loadTurnstile: async () => ({
+      render: (_container: HTMLElement, options: TurnstileOptions) => {
+        issueToken = () => options.callback(`token-${++tokens}`)
+        issueToken()
+        return 'widget-1'
+      },
+      reset: () => {
+        turnstileReset()
+        issueToken()
+      },
+      remove: () => {},
+    }),
+  }
+})
 
 beforeAll(installDialogStandIn)
 
 let wrapper: VueWrapper | undefined
 
 afterEach(() => {
+  sent.length = 0
+  turnstileReset.mockClear()
   wrapper?.unmount()
   wrapper = undefined
   document.body.innerHTML = ''
@@ -46,7 +78,7 @@ const dialogOpen = (app: VueWrapper) =>
   (app.find('dialog').element as HTMLDialogElement | undefined)?.open ?? false
 
 describe('contact flow', () => {
-  it('open → submit empty → errors → fill in → sending → not connected → close', async () => {
+  it('open → submit empty → errors → fill in → sending → sent → close', async () => {
     const { app, router } = await visit('/')
 
     // Open from the header link
@@ -83,13 +115,23 @@ describe('contact flow', () => {
     expect(send.text()).toBe('Sending…')
     expect(send.attributes('disabled')).toBeDefined()
 
-    // The stub reports "not connected": clearly not a success
-    finishSending({ status: 'not-connected' })
+    expect(sent).toEqual([
+      {
+        name: 'Pat Lee',
+        email: 'pat@example.com',
+        message: 'Hi Jacob, loved the site.',
+        website: '',
+        turnstileToken: 'token-1',
+      },
+    ])
+
+    // Sent: the form is replaced by a confirmation
+    finishSending({ status: 'sent' })
     await flushPromises()
-    const notice = app.get('.notice')
-    expect(notice.text()).toContain("This form isn't connected yet, so nothing was sent.")
-    expect(notice.attributes('role')).toBe('status')
-    expect(app.get('button.send').text()).toBe('Send')
+    const result = app.get('.result')
+    expect(result.text()).toBe("Thanks, your message is on its way. I'll reply by email.")
+    expect(result.attributes('role')).toBe('status')
+    expect(app.find('form').exists()).toBe(false)
 
     // Close: back to the home page, focus back on the Contact link
     await app.get('.modal-close').trigger('click')
@@ -97,6 +139,29 @@ describe('contact flow', () => {
 
     expect(app.find('dialog').exists()).toBe(false)
     expect(document.activeElement).toBe(app.get('.contact a').element)
+  })
+
+  it('on a failed send, explains, keeps the message, and retries with a fresh token', async () => {
+    const { app } = await visit('/contact')
+    await app.get('#contact-name').setValue('Pat Lee')
+    await app.get('#contact-email').setValue('pat@example.com')
+    await app.get('#contact-message').setValue('Hi Jacob, loved the site.')
+
+    await app.get('form').trigger('submit')
+    finishSending({ status: 'error' })
+    await flushPromises()
+
+    const notice = app.get('.notice')
+    expect(notice.text()).toContain("Something went wrong and your message wasn't sent.")
+    expect(notice.attributes('role')).toBe('alert')
+    expect((app.get('#contact-message').element as HTMLTextAreaElement).value).toBe(
+      'Hi Jacob, loved the site.',
+    )
+    expect(turnstileReset).toHaveBeenCalledOnce()
+
+    await app.get('form').trigger('submit')
+    expect(sent).toHaveLength(2)
+    expect(sent[1]!.turnstileToken).not.toBe(sent[0]!.turnstileToken)
   })
 
   it('opens directly from a /contact link, over the home page', async () => {
@@ -141,6 +206,7 @@ describe('contact flow', () => {
     await flushPromises()
 
     expect(app.get('.result').text()).toContain('your message is on its way')
+    expect(sent).toEqual([])
   })
 
   it('never puts an email address or mailto: link in the page', async () => {
