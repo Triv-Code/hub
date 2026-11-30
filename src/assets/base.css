@@ -83,6 +83,38 @@ a:hover {
   border: 0;
 }
 
+/*
+ * A small label under an icon-only control, shown on hover and keyboard focus.
+ * Put .tooltip directly inside the .has-tooltip control. While hidden it is
+ * clipped, not removed, so it can still serve as the control's accessible name.
+ */
+.has-tooltip {
+  position: relative;
+}
+
+.tooltip {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  z-index: 10;
+  translate: -50% 0;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius);
+  background-color: var(--color-text);
+  color: var(--color-bg);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  white-space: nowrap;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
+.has-tooltip:hover > .tooltip,
+.has-tooltip:focus-visible > .tooltip {
+  clip-path: none;
+}
+
 /* Focus: visible for keyboard users, in both themes */
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus);

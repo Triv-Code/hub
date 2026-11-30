@@ -16,7 +16,7 @@ async function mountAt(path: string) {
         path: '/document',
         name: 'document',
         component: { template: '<div />' },
-        meta: { hideThemeControl: true, showLocation: true },
+        meta: { showLocation: true },
       },
     ],
   })
@@ -55,6 +55,31 @@ describe('SiteHeader', () => {
       expect(urls).toEqual(['github.com/Triv-Code', 'linkedin.com/in/jacobclarkdev'])
     })
 
+    it('shows each profile link and Contact as an icon', async () => {
+      const wrapper = await mountAt('/')
+      const links = wrapper.get('nav[aria-label="Profile links"]').findAll('a')
+
+      expect(links).toHaveLength(3)
+      links.forEach((link) => {
+        expect(link.find('svg[aria-hidden="true"]').exists()).toBe(true)
+        expect(link.classes()).toContain('has-tooltip')
+      })
+    })
+
+    it('names each icon link with text, shown as a label on hover and focus', async () => {
+      const wrapper = await mountAt('/')
+      const labels = wrapper
+        .get('nav[aria-label="Profile links"]')
+        .findAll('.link-label')
+        .map((label) => ({ text: label.text(), tooltip: label.classes('tooltip') }))
+
+      expect(labels).toEqual([
+        { text: 'GitHub', tooltip: true },
+        { text: 'LinkedIn', tooltip: true },
+        { text: 'Contact', tooltip: true },
+      ])
+    })
+
     it('links to the real GitHub and LinkedIn profiles in the same tab', async () => {
       const wrapper = await mountAt('/')
       const nav = wrapper.get('nav[aria-label="Profile links"]')
@@ -74,23 +99,23 @@ describe('SiteHeader', () => {
       const wrapper = await mountAt('/')
       const contact = wrapper.get('.contact a')
 
-      expect(contact.text()).toBe('Contact')
+      expect(contact.get('.link-label').text()).toBe('Contact')
       expect(contact.attributes('href')).toBe('/contact')
     })
   })
 
-  it('includes the Mode control and no location by default', async () => {
+  it('includes the theme menu and no location by default', async () => {
     const wrapper = await mountAt('/')
 
-    expect(wrapper.get('legend').text()).toBe('Mode:')
+    expect(wrapper.find('button[aria-label^="Theme:"]').exists()).toBe(true)
     expect(wrapper.find('.location').exists()).toBe(false)
   })
 
   describe('on document-style pages (the resume)', () => {
-    it('hides the Mode control and shows the location, like a printed resume', async () => {
+    it('shows the location, like a printed resume, and keeps the theme menu', async () => {
       const wrapper = await mountAt('/document')
 
-      expect(wrapper.find('fieldset').exists()).toBe(false)
+      expect(wrapper.find('button[aria-label^="Theme:"]').exists()).toBe(true)
       expect(wrapper.get('.location').text()).toBe('Louisville, KY')
       expect(wrapper.find('nav[aria-label="Profile links"]').exists()).toBe(true)
     })
