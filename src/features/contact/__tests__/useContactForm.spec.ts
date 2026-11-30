@@ -11,6 +11,14 @@ function fillValid(form: ReturnType<typeof useContactForm>) {
   form.fields.message = '  Hi Jacob, loved the site.  '
 }
 
+/** A form that has passed the Turnstile check, ready to send. */
+function verifiedForm(send: SendContactMessage, resetVerification = vi.fn<() => void>()) {
+  const form = useContactForm(send, { resetVerification })
+  fillValid(form)
+  form.setVerification('token-1')
+  return { form, resetVerification }
+}
+
 describe('useContactForm', () => {
   it('starts empty, with no errors', () => {
     const form = useContactForm(vi.fn())
@@ -79,10 +87,9 @@ describe('useContactForm', () => {
   })
 
   describe('submitting a valid form', () => {
-    it('sends trimmed values', async () => {
+    it('sends trimmed values with the Turnstile token', async () => {
       const send = vi.fn<SendContactMessage>().mockResolvedValue(sentResult)
-      const form = useContactForm(send)
-      fillValid(form)
+      const { form, resetVerification } = verifiedForm(send)
 
       expect(await form.submit()).toBeNull()
 
@@ -90,8 +97,11 @@ describe('useContactForm', () => {
         name: 'Pat Lee',
         email: 'pat@example.com',
         message: 'Hi Jacob, loved the site.',
+        website: '',
+        turnstileToken: 'token-1',
       })
       expect(form.status.value).toBe('sent')
+      expect(resetVerification).not.toHaveBeenCalled()
     })
 
     it('is "sending" while waiting, and ignores repeat submits', async () => {
@@ -99,8 +109,7 @@ describe('useContactForm', () => {
       const send = vi.fn<SendContactMessage>(
         () => new Promise<SendResult>((resolve) => (finish = resolve)),
       )
-      const form = useContactForm(send)
-      fillValid(form)
+      const { form } = verifiedForm(send)
 
       const first = form.submit()
       expect(form.status.value).toBe('sending')
@@ -115,35 +124,79 @@ describe('useContactForm', () => {
       expect(form.isSending.value).toBe(false)
     })
 
-    it('reports "not connected" when the sender says so', async () => {
-      const form = useContactForm(
-        vi.fn<SendContactMessage>().mockResolvedValue({ status: 'not-connected' }),
-      )
-      fillValid(form)
-
-      await form.submit()
-
-      expect(form.status.value).toBe('not-connected')
-    })
-
     it('reports an error if sending fails, keeping the message for a retry', async () => {
-      const form = useContactForm(
+      const { form, resetVerification } = verifiedForm(
         vi.fn<SendContactMessage>().mockRejectedValue(new Error('offline')),
       )
-      fillValid(form)
 
       await form.submit()
 
       expect(form.status.value).toBe('error')
       expect(form.fields.message).toContain('Hi Jacob')
+      expect(resetVerification).toHaveBeenCalledOnce()
+    })
+
+    it('shows field errors from the server and points to the first one', async () => {
+      const { form } = verifiedForm(
+        vi.fn<SendContactMessage>().mockResolvedValue({
+          status: 'invalid',
+          errors: { email: 'Enter a valid email address, like name@example.com.' },
+        }),
+      )
+
+      expect(await form.submit()).toBe('email')
+      expect(form.errors.email).toBe('Enter a valid email address, like name@example.com.')
+      expect(form.status.value).toBe('idle')
+    })
+  })
+
+  describe('Turnstile verification', () => {
+    it('doesn’t send without a token, and says why', async () => {
+      const send = vi.fn<SendContactMessage>()
+      const form = useContactForm(send)
+      fillValid(form)
+
+      await form.submit()
+
+      expect(send).not.toHaveBeenCalled()
+      expect(form.status.value).toBe('verification-failed')
+    })
+
+    it('doesn’t send after the token expires', async () => {
+      const send = vi.fn<SendContactMessage>()
+      const { form } = verifiedForm(send)
+
+      form.clearVerification()
+      await form.submit()
+
+      expect(send).not.toHaveBeenCalled()
+      expect(form.status.value).toBe('verification-failed')
+    })
+
+    it('uses each token once and asks for a new one after a failed attempt', async () => {
+      const send = vi.fn<SendContactMessage>().mockResolvedValue({ status: 'verification-failed' })
+      const { form, resetVerification } = verifiedForm(send)
+
+      await form.submit()
+      expect(form.status.value).toBe('verification-failed')
+      expect(resetVerification).toHaveBeenCalledOnce()
+
+      // Without a new token, a retry isn't sent
+      await form.submit()
+      expect(send).toHaveBeenCalledTimes(1)
+
+      form.setVerification('token-2')
+      send.mockResolvedValue(sentResult)
+      await form.submit()
+      expect(send.mock.calls[1]![0].turnstileToken).toBe('token-2')
+      expect(form.status.value).toBe('sent')
     })
   })
 
   describe('honeypot', () => {
     it('skips sending when filled, but still reports "sent"', async () => {
       const send = vi.fn<SendContactMessage>()
-      const form = useContactForm(send)
-      fillValid(form)
+      const { form } = verifiedForm(send)
       form.fields.website = 'http://spam.example'
 
       await form.submit()

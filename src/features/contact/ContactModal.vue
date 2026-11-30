@@ -3,12 +3,15 @@ import { nextTick, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseModal from '@/components/BaseModal.vue'
 import { profile } from '@/content/profile'
-import { notConnectedSender } from './send'
+import { sendToWorker } from './send'
+import TurnstileWidget from './TurnstileWidget.vue'
 import { useContactForm } from './useContactForm'
 import type { ContactField } from './validateContact'
 
 const router = useRouter()
-const { fields, errors, status, isSending, submit } = useContactForm(notConnectedSender)
+const turnstile = useTemplateRef('turnstile')
+const { fields, errors, status, isSending, submit, setVerification, clearVerification } =
+  useContactForm(sendToWorker, { resetVerification: () => turnstile.value?.reset() })
 
 const linkedIn = profile.links.find((link) => link.label === 'LinkedIn')
 
@@ -105,9 +108,15 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
         />
       </div>
 
-      <p v-if="status === 'not-connected'" class="notice" role="status">
-        This form isn't connected yet, so nothing was sent. Reach me on
-        <a v-if="linkedIn" :href="linkedIn.href">LinkedIn</a> for now.
+      <TurnstileWidget
+        ref="turnstile"
+        @verified="setVerification"
+        @unverified="clearVerification"
+      />
+
+      <p v-if="status === 'verification-failed'" class="notice" role="alert">
+        I couldn't confirm you're not a bot yet. Wait a moment and try again, or reach me on
+        <a v-if="linkedIn" :href="linkedIn.href">LinkedIn</a>.
       </p>
       <p v-else-if="status === 'error'" class="notice" role="alert">
         Something went wrong and your message wasn't sent. Please try again, or reach me on
