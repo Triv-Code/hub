@@ -3,11 +3,11 @@
   "name": "hub",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-25",
+  // The Cloudflare Vite plugin sets the assets directory to Vite's client build output.
   "assets": {
-    "directory": "./dist",
     // Unknown paths serve index.html so Vue Router handles /resume, /contact, etc.
     "not_found_handling": "single-page-application",
-    // Everything else is served straight from ./dist without running the Worker.
+    // Everything else is served straight from the build output without running the Worker.
     "run_worker_first": ["/api/*"],
   },
   "observability": {

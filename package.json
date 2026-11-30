@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
-    "preview": "vite preview",
-    "preview:worker": "npm run build-only && wrangler dev",
+    "preview": "npm run build-only && vite preview",
     "test:unit": "vitest",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
@@ -27,6 +26,7 @@
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
     "@tsconfig/node24": "^24.0.5",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^24.13.4",
