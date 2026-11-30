@@ -2,12 +2,17 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { profile } from '@/content/profile'
+import AppIcon from '@/components/icons/AppIcon.vue'
+import type { IconName } from '@/components/icons/icons'
 import ThemeControl from '@/features/theme/ThemeControl.vue'
 
 const route = useRoute()
 const isHome = computed(() => route.name === 'home')
-const showThemeControl = computed(() => !route.meta.hideThemeControl)
 const showLocation = computed(() => Boolean(route.meta.showLocation && profile.location))
+
+// Profile links come from the resume; a network without an icon here shows its name instead.
+const networkIcons: Partial<Record<string, IconName>> = { GitHub: 'github', LinkedIn: 'linkedin' }
+const links = profile.links.map((link) => ({ ...link, icon: networkIcons[link.label] }))
 </script>
 
 <template>
@@ -23,21 +28,25 @@ const showLocation = computed(() => Boolean(route.meta.showLocation && profile.l
       <div class="top-row">
         <nav aria-label="Profile links">
           <ul class="links">
-            <li v-for="link in profile.links" :key="link.href">
-              <a :href="link.href">
-                <span class="link-label">{{ link.label }}</span>
+            <li v-for="link in links" :key="link.href">
+              <a :href="link.href" :class="{ 'icon-link has-tooltip': link.icon }">
+                <AppIcon v-if="link.icon" :name="link.icon" />
+                <span class="link-label" :class="{ tooltip: link.icon }">{{ link.label }}</span>
                 <span class="link-url">{{ link.href.replace(/^https?:\/\/(www\.)?/, '') }}</span>
               </a>
             </li>
             <li class="contact">
-              <RouterLink :to="{ name: 'contact' }">Contact</RouterLink>
+              <RouterLink :to="{ name: 'contact' }" class="icon-link has-tooltip">
+                <AppIcon name="mail" />
+                <span class="link-label tooltip">Contact</span>
+              </RouterLink>
             </li>
           </ul>
         </nav>
+        <ThemeControl />
         <!-- Pages can place their own actions here with <Teleport to="#header-page-actions"> -->
         <div id="header-page-actions"></div>
       </div>
-      <ThemeControl v-if="showThemeControl" />
     </div>
   </header>
 </template>
@@ -83,18 +92,32 @@ const showLocation = computed(() => Boolean(route.meta.showLocation && profile.l
 .top-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-5);
+  align-items: center;
+  gap: var(--space-2) var(--space-1);
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-1);
   padding: 0;
   list-style: none;
   font-family: var(--font-display);
   font-size: var(--text-base);
+}
+
+.icon-link {
+  display: inline-grid;
+  place-items: center;
+  /* Comfortably over the 24×24px minimum target size */
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: var(--radius);
+  color: var(--color-text);
+}
+
+.icon-link:hover {
+  color: var(--color-accent);
 }
 
 @media (min-width: 48rem) {
@@ -114,6 +137,11 @@ const showLocation = computed(() => Boolean(route.meta.showLocation && profile.l
 
   .top-row {
     justify-content: flex-end;
+  }
+
+  /* Set page actions (e.g. Download PDF) apart from the icons beside them */
+  #header-page-actions:not(:empty) {
+    margin-inline-start: var(--space-4);
   }
 }
 
@@ -153,16 +181,22 @@ const showLocation = computed(() => Boolean(route.meta.showLocation && profile.l
     font-size: 9.5pt;
   }
 
-  .link-label {
+  .link-label,
+  .icon {
     display: none;
+  }
+
+  .icon-link {
+    display: inline;
+    min-width: 0;
+    min-height: 0;
   }
 
   .link-url {
     display: inline;
   }
 
-  .contact,
-  fieldset {
+  .contact {
     display: none;
   }
 }

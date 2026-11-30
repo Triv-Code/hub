@@ -6,8 +6,6 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** Tab title before the site name, e.g. "Resume". */
     title?: string
-    /** Document-style pages (the resume) hide the Mode control. */
-    hideThemeControl?: boolean
     /** Show the location under the title in the header, as on a printed resume. */
     showLocation?: boolean
   }
@@ -32,7 +30,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/resume',
     name: 'resume',
     component: () => import('../views/ResumeView.vue'),
-    meta: { title: 'Resume', hideThemeControl: true, showLocation: true },
+    meta: { title: 'Resume', showLocation: true },
   },
 ]
 
