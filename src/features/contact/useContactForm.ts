@@ -1,7 +1,8 @@
 import { computed, reactive, ref, watch } from 'vue'
-import { DEFAULT_SUBJECT, type SendContactMessage } from './send'
+import type { SendContactMessage } from './send'
 import {
   FIELD_ORDER,
+  trimContact,
   validateContact,
   type ContactErrors,
   type ContactField,
@@ -22,8 +23,8 @@ export type ContactFormStatus = 'idle' | 'sending' | 'sent' | 'not-connected' | 
  */
 export function useContactForm(send: SendContactMessage) {
   const fields = reactive<ContactFields & { website: string }>({
+    name: '',
     email: '',
-    subject: '',
     message: '',
     website: '',
   })
@@ -39,7 +40,7 @@ export function useContactForm(send: SendContactMessage) {
   }
 
   watch(
-    () => [fields.email, fields.subject, fields.message],
+    () => [fields.name, fields.email, fields.message],
     () => {
       const next = validateContact(fields)
       for (const field of FIELD_ORDER) {
@@ -69,11 +70,7 @@ export function useContactForm(send: SendContactMessage) {
 
     status.value = 'sending'
     try {
-      const result = await send({
-        email: fields.email.trim(),
-        subject: fields.subject.trim() || DEFAULT_SUBJECT,
-        message: fields.message.trim(),
-      })
+      const result = await send(trimContact(fields))
       status.value = result.status
     } catch {
       status.value = 'error'

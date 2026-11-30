@@ -1,18 +1,50 @@
 import { describe, expect, it } from 'vitest'
-import { MESSAGE_MAX, SUBJECT_MAX, validateContact, type ContactFields } from '../validateContact'
+import {
+  EMAIL_MAX,
+  MESSAGE_MAX,
+  NAME_MAX,
+  trimContact,
+  validateContact,
+  type ContactFields,
+} from '../validateContact'
 
 const valid: ContactFields = {
+  name: 'Pat Lee',
   email: 'pat@example.com',
-  subject: '',
   message: 'Hi Jacob, loved the site.',
 }
 
 const check = (overrides: Partial<ContactFields>) => validateContact({ ...valid, ...overrides })
 
 describe('validateContact', () => {
-  it('accepts a valid form, with or without a subject', () => {
+  it('accepts a valid form', () => {
     expect(check({})).toEqual({})
-    expect(check({ subject: 'Role at Acme' })).toEqual({})
+  })
+
+  describe('name', () => {
+    it('is required', () => {
+      expect(check({ name: '' }).name).toBe('Enter your name.')
+      expect(check({ name: '   ' }).name).toBe('Enter your name.')
+    })
+
+    it('has a length limit', () => {
+      expect(check({ name: 'a'.repeat(NAME_MAX) }).name).toBeUndefined()
+      expect(check({ name: 'a'.repeat(NAME_MAX + 1) }).name).toBe(
+        'Keep your name under 100 characters.',
+      )
+    })
+
+    it('must be one line, since it goes into the email subject', () => {
+      for (const name of ['Pat\nLee', 'Pat\r\nBcc: someone@example.com', 'Pat\tLee']) {
+        expect(check({ name }).name).toBe('Your name can only be one line of text.')
+      }
+    })
+
+    it('accepts names from any language, ignoring surrounding spaces', () => {
+      for (const name of ['  Pat Lee  ', 'Zoë O’Brien-Núñez', '李小龍']) {
+        expect(check({ name }).name).toBeUndefined()
+      }
+    })
   })
 
   describe('email', () => {
@@ -27,19 +59,17 @@ describe('validateContact', () => {
       }
     })
 
+    it('has a length limit', () => {
+      const tooLong = `${'a'.repeat(EMAIL_MAX)}@example.com`
+      expect(check({ email: tooLong }).email).toBe(
+        'Enter a valid email address, like name@example.com.',
+      )
+    })
+
     it('accepts ordinary real-world addresses, ignoring surrounding spaces', () => {
       for (const email of ['pat.lee+jobs@mail.example.co.uk', '  pat@example.com  ']) {
         expect(check({ email }).email).toBeUndefined()
       }
-    })
-  })
-
-  describe('subject', () => {
-    it('is optional but has a length limit', () => {
-      expect(check({ subject: 'a'.repeat(SUBJECT_MAX) }).subject).toBeUndefined()
-      expect(check({ subject: 'a'.repeat(SUBJECT_MAX + 1) }).subject).toBe(
-        'Keep the subject under 150 characters.',
-      )
     })
   })
 
@@ -61,9 +91,29 @@ describe('validateContact', () => {
         "Keep your message under 5,000 characters (it's 5,123 now).",
       )
     })
+
+    it('may span several lines', () => {
+      expect(check({ message: 'Hi Jacob,\n\nLoved the site.' }).message).toBeUndefined()
+    })
   })
 
-  it('reports every problem at once', () => {
-    expect(Object.keys(check({ email: '', message: '' }))).toEqual(['email', 'message'])
+  it('reports every problem at once, in form order', () => {
+    expect(Object.keys(check({ name: '', email: '', message: '' }))).toEqual([
+      'name',
+      'email',
+      'message',
+    ])
+  })
+})
+
+describe('trimContact', () => {
+  it('removes surrounding whitespace from every field', () => {
+    expect(trimContact({ name: ' Pat ', email: ' pat@example.com ', message: '\n Hi \n' })).toEqual(
+      {
+        name: 'Pat',
+        email: 'pat@example.com',
+        message: 'Hi',
+      },
+    )
   })
 })

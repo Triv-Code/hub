@@ -6,6 +6,7 @@ import type { SendContactMessage, SendResult } from '../send'
 const sentResult: SendResult = { status: 'sent' }
 
 function fillValid(form: ReturnType<typeof useContactForm>) {
+  form.fields.name = ' Pat Lee '
   form.fields.email = ' pat@example.com '
   form.fields.message = '  Hi Jacob, loved the site.  '
 }
@@ -14,7 +15,7 @@ describe('useContactForm', () => {
   it('starts empty, with no errors', () => {
     const form = useContactForm(vi.fn())
 
-    expect(form.fields).toEqual({ email: '', subject: '', message: '', website: '' })
+    expect(form.fields).toEqual({ name: '', email: '', message: '', website: '' })
     expect(form.errors).toEqual({})
     expect(form.status.value).toBe('idle')
   })
@@ -26,8 +27,8 @@ describe('useContactForm', () => {
 
       const firstInvalid = await form.submit()
 
-      expect(firstInvalid).toBe('email')
-      expect(Object.keys(form.errors)).toEqual(['email', 'message'])
+      expect(firstInvalid).toBe('name')
+      expect(Object.keys(form.errors)).toEqual(['name', 'email', 'message'])
       expect(send).not.toHaveBeenCalled()
       expect(form.status.value).toBe('idle')
     })
@@ -78,7 +79,7 @@ describe('useContactForm', () => {
   })
 
   describe('submitting a valid form', () => {
-    it('sends trimmed values, with a default subject when blank', async () => {
+    it('sends trimmed values', async () => {
       const send = vi.fn<SendContactMessage>().mockResolvedValue(sentResult)
       const form = useContactForm(send)
       fillValid(form)
@@ -86,22 +87,11 @@ describe('useContactForm', () => {
       expect(await form.submit()).toBeNull()
 
       expect(send).toHaveBeenCalledWith({
+        name: 'Pat Lee',
         email: 'pat@example.com',
-        subject: 'Message from your site',
         message: 'Hi Jacob, loved the site.',
       })
       expect(form.status.value).toBe('sent')
-    })
-
-    it('uses the visitor’s subject when given', async () => {
-      const send = vi.fn<SendContactMessage>().mockResolvedValue(sentResult)
-      const form = useContactForm(send)
-      fillValid(form)
-      form.fields.subject = '  Role at Acme '
-
-      await form.submit()
-
-      expect(send.mock.calls[0]![0].subject).toBe('Role at Acme')
     })
 
     it('is "sending" while waiting, and ignores repeat submits', async () => {
