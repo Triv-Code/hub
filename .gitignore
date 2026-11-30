@@ -52,5 +52,7 @@ __screenshots__/
 CLAUDE.md
 hub-brief.md
 
-# Built by npm run build:pdf (never committed)
+# Built by npm run build:pdf (never committed). resume.private.json holds
+# the email and phone for application PDFs; the example may be committed.
 public/resume.pdf
+resume.private.json
