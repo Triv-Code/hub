@@ -3,6 +3,12 @@
   "name": "hub",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-25",
+  // Where the site is served. Each deploy applies these, so the dashboard can't drift from the repo.
+  "routes": [{ "pattern": "trivcode.dev", "custom_domain": true }],
+  // hub.trivcode.workers.dev stays on as a fallback address.
+  "workers_dev": true,
+  // Non-production branches (PRs) get their own preview URL on workers.dev.
+  "preview_urls": true,
   // The Cloudflare Vite plugin sets the assets directory to Vite's client build output.
   "assets": {
     // Unknown paths serve index.html so Vue Router handles /resume, /contact, etc.
