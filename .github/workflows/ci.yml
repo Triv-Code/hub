@@ -43,3 +43,6 @@ jobs:
 
       - name: Build
         run: npm run build-only
+
+      - name: Check for personal contact details in the build
+        run: npm run check:public
