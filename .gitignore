@@ -43,6 +43,10 @@ __screenshots__/
 .env.*
 !.env.example
 
+# Wrangler (local state; .dev.vars holds local Worker secrets)
+.wrangler
+.dev.vars*
+
 # Local-only project notes
 CLAUDE.md
 hub-brief.md

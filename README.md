@@ -24,4 +24,9 @@ npm run dev        # start the dev server
 npm run test:unit  # run tests (Vitest)
 npm run lint       # oxlint + ESLint
 npm run build      # type-check and build for production
+npm run preview:worker  # build, then serve it the way Cloudflare does (wrangler dev)
 ```
+
+## Hosting
+
+The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) as static assets, configured in `wrangler.jsonc`. Any path that isn't a file serves `index.html`, so Vue Router handles `/resume` and `/contact` even on a refresh. Requests to `/api/*` go to the Worker in `worker/` instead. Cloudflare builds and deploys `main` automatically, and pull requests get preview URLs.
