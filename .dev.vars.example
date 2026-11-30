@@ -1,0 +1,10 @@
+# Local secrets for the Worker (npm run dev / npm run preview). Copy to .dev.vars,
+# which git ignores. These are safe, public test values: never put real ones here.
+# Production values are set in the Cloudflare dashboard (hub Worker > Settings >
+# Variables and Secrets).
+
+# Cloudflare's Turnstile test secret: accepts the test widget's token every time
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
+
+# Where contact form email goes. Locally, emails are logged, not sent.
+CONTACT_DESTINATION="inbox@example.com"

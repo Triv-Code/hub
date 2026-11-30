@@ -46,6 +46,7 @@ __screenshots__/
 # Wrangler (local state; .dev.vars holds local Worker secrets)
 .wrangler
 .dev.vars*
+!.dev.vars.example
 
 # Local-only project notes
 CLAUDE.md

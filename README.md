@@ -20,6 +20,7 @@ Requires Node 22.18+ or 24.12+.
 
 ```sh
 npm install
+cp .dev.vars.example .dev.vars  # local test secrets for the contact form (once)
 npm run dev        # dev server (the Worker runs too, so /api/* works)
 npm run test:unit  # run tests (Vitest)
 npm run lint       # oxlint + ESLint
