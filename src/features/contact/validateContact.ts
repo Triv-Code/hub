@@ -14,7 +14,7 @@ export const MESSAGE_MIN = 10
 export const MESSAGE_MAX = 5000
 export const SUBJECT_MAX = 150
 
-// Deliberately loose: something@something.something. Strict email patterns
+// Deliberately loose: some text, an @, then a domain with a dot. Strict patterns
 // reject real addresses; the form service does the final check.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
