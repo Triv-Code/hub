@@ -51,3 +51,6 @@ __screenshots__/
 # Local-only project notes
 CLAUDE.md
 hub-brief.md
+
+# Built by npm run build:pdf (never committed)
+public/resume.pdf
