@@ -58,25 +58,24 @@ describe('contact flow', () => {
     expect(dialogOpen(app)).toBe(true)
     expect(app.get('dialog h2').text()).toBe('Get in touch')
     // The browser focuses the autofocus field when the dialog opens (checked in a real browser)
-    expect(app.get('#contact-email').attributes('autofocus')).toBeDefined()
+    expect(app.get('#contact-name').attributes('autofocus')).toBeDefined()
 
     // Submit empty: errors next to their fields, focus on the first one
     await app.get('form').trigger('submit')
     await flushPromises()
 
-    const email = app.get('#contact-email')
-    expect(email.attributes('aria-invalid')).toBe('true')
-    expect(app.get(`#${email.attributes('aria-describedby')}`).text()).toBe(
-      'Enter your email so I can reply.',
-    )
+    const name = app.get('#contact-name')
+    expect(name.attributes('aria-invalid')).toBe('true')
+    expect(app.get(`#${name.attributes('aria-describedby')}`).text()).toBe('Enter your name.')
+    expect(app.get('#contact-email-error').text()).toBe('Enter your email so I can reply.')
     expect(app.get('#contact-message-error').text()).toBe('Enter a message.')
-    expect(document.activeElement).toBe(email.element)
+    expect(document.activeElement).toBe(name.element)
 
     // Fill in: errors clear as fields are fixed
-    await email.setValue('pat@example.com')
+    await name.setValue('Pat Lee')
+    await app.get('#contact-email').setValue('pat@example.com')
     await app.get('#contact-message').setValue('Hi Jacob, loved the site.')
-    expect(app.find('#contact-email-error').exists()).toBe(false)
-    expect(app.find('#contact-message-error').exists()).toBe(false)
+    expect(app.find('.error').exists()).toBe(false)
 
     // Send: the button is disabled and says so while waiting
     await app.get('form').trigger('submit')
@@ -134,6 +133,7 @@ describe('contact flow', () => {
     expect(app.get('.honeypot').attributes('aria-hidden')).toBe('true')
     expect(honeypot.attributes('tabindex')).toBe('-1')
 
+    await app.get('#contact-name').setValue('Bot')
     await app.get('#contact-email').setValue('bot@example.com')
     await app.get('#contact-message').setValue('Buy cheap things now!!')
     await honeypot.setValue('http://spam.example')

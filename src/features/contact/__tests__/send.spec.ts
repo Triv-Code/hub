@@ -9,7 +9,7 @@ describe('notConnectedSender', () => {
   it('reports "not connected" after a short pause, without sending anything', async () => {
     vi.useFakeTimers()
     let settled = false
-    const result = notConnectedSender({ email: 'a@b.co', subject: 's', message: 'message' }).then(
+    const result = notConnectedSender({ name: 'Pat', email: 'a@b.co', message: 'message' }).then(
       (value) => {
         settled = true
         return value

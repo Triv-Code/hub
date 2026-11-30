@@ -1,9 +1,7 @@
+import type { ContactFields } from './validateContact'
+
 /** What the form hands to whichever service delivers it. */
-export interface ContactMessage {
-  email: string
-  subject: string
-  message: string
-}
+export type ContactMessage = ContactFields
 
 export type SendResult = { status: 'sent' } | { status: 'not-connected' } | { status: 'error' }
 
@@ -13,9 +11,6 @@ export type SendResult = { status: 'sent' } | { status: 'not-connected' } | { st
  * contact form stays the same.
  */
 export type SendContactMessage = (message: ContactMessage) => Promise<SendResult>
-
-/** Used when the visitor leaves the subject blank. */
-export const DEFAULT_SUBJECT = 'Message from your site'
 
 /**
  * Until a form service is set up: pauses briefly (so the "Sending…" state is

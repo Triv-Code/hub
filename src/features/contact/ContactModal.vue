@@ -13,8 +13,8 @@ const { fields, errors, status, isSending, submit } = useContactForm(notConnecte
 const linkedIn = profile.links.find((link) => link.label === 'LinkedIn')
 
 const inputs = {
+  name: useTemplateRef<HTMLInputElement>('name-input'),
   email: useTemplateRef<HTMLInputElement>('email-input'),
-  subject: useTemplateRef<HTMLInputElement>('subject-input'),
   message: useTemplateRef<HTMLTextAreaElement>('message-input'),
 } satisfies Record<ContactField, unknown>
 
@@ -49,6 +49,21 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
       </p>
 
       <div class="field">
+        <label for="contact-name">Your name</label>
+        <input
+          id="contact-name"
+          ref="name-input"
+          v-model="fields.name"
+          type="text"
+          autocomplete="name"
+          autofocus
+          :aria-invalid="Boolean(errors.name)"
+          :aria-describedby="describedBy('name')"
+        />
+        <p v-if="errors.name" id="contact-name-error" class="error">{{ errors.name }}</p>
+      </div>
+
+      <div class="field">
         <label for="contact-email">Your email</label>
         <input
           id="contact-email"
@@ -56,26 +71,10 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
           v-model="fields.email"
           type="email"
           autocomplete="email"
-          autofocus
           :aria-invalid="Boolean(errors.email)"
           :aria-describedby="describedBy('email')"
         />
         <p v-if="errors.email" id="contact-email-error" class="error">{{ errors.email }}</p>
-      </div>
-
-      <div class="field">
-        <label for="contact-subject">Subject <span class="optional">(optional)</span></label>
-        <input
-          id="contact-subject"
-          ref="subject-input"
-          v-model="fields.subject"
-          type="text"
-          :aria-invalid="Boolean(errors.subject)"
-          :aria-describedby="describedBy('subject')"
-        />
-        <p v-if="errors.subject" id="contact-subject-error" class="error">
-          {{ errors.subject }}
-        </p>
       </div>
 
       <div class="field">
@@ -146,12 +145,6 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
   font-size: var(--text-sm);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-}
-
-.optional {
-  color: var(--color-muted);
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .field input,
