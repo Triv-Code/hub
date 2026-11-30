@@ -15,12 +15,9 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
     <h1 class="visually-hidden">Resume</h1>
 
     <Teleport defer to="#header-page-actions">
-      <div class="download">
-        <button type="button" class="pdf-button" aria-disabled="true" aria-describedby="pdf-note">
-          Download PDF
-        </button>
-        <span id="pdf-note" class="pdf-note">PDF coming soon</span>
-      </div>
+      <a class="pdf-link" href="/resume.pdf" download="Jacob-Clark-Resume.pdf">
+        Download <span class="visually-hidden">resume as</span> PDF
+      </a>
     </Teleport>
 
     <section class="section" aria-labelledby="summary-heading">
@@ -78,6 +75,8 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
       </ul>
       <p v-if="earlierCareer" class="earlier">{{ earlierCareer }}</p>
     </section>
+
+    <p class="print-only">PDF version: trivcode.dev/resume.pdf</p>
   </main>
 </template>
 
@@ -92,28 +91,19 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
   max-width: none;
 }
 
-.download {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-1);
-}
-
-.pdf-button {
+.pdf-link {
+  display: inline-block;
   padding: var(--space-2) var(--space-4);
-  border: var(--border-width) solid var(--color-control-border);
   border-radius: var(--radius);
-  background: none;
-  color: var(--color-muted);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
   font-family: var(--font-display);
   font-size: var(--text-sm);
-  cursor: not-allowed;
+  text-decoration: none;
 }
 
-.pdf-note {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  color: var(--color-muted);
+.print-only {
+  display: none;
 }
 
 .section {
@@ -221,8 +211,14 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
     padding-block: 0;
   }
 
-  .download {
+  .pdf-link {
     display: none;
+  }
+
+  .print-only {
+    display: block;
+    margin-top: 8pt;
+    font-size: 9pt;
   }
 
   .section {

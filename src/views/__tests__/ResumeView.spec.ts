@@ -61,16 +61,21 @@ describe('ResumeView', () => {
     })
   })
 
-  it('shows Download PDF as reachable but unavailable, and says why', () => {
+  it('links Download PDF to the resume file, with a clear name and filename', () => {
     const wrapper = mount(ResumeView)
-    const button = wrapper.get('button.pdf-button')
-    const noteId = button.attributes('aria-describedby')
+    const link = wrapper.get('a.pdf-link')
 
-    expect(button.text()).toBe('Download PDF')
-    expect(button.attributes('aria-disabled')).toBe('true')
-    // Not the `disabled` attribute, which would take it out of the tab order
-    expect(button.attributes('disabled')).toBeUndefined()
-    expect(wrapper.get(`#${noteId}`).text()).toBe('PDF coming soon')
+    expect(link.attributes('href')).toBe('/resume.pdf')
+    expect(link.attributes('download')).toBe('Jacob-Clark-Resume.pdf')
+    // Visible text is "Download PDF"; screen readers also hear "resume as"
+    expect(link.text().replace(/\s+/g, ' ')).toBe('Download resume as PDF')
+    expect(link.get('.visually-hidden').text()).toBe('resume as')
+  })
+
+  it('points printed copies to the PDF', () => {
+    const wrapper = mount(ResumeView)
+
+    expect(wrapper.get('.print-only').text()).toBe('PDF version: trivcode.dev/resume.pdf')
   })
 
   it('never shows an email address or phone number', () => {
