@@ -32,6 +32,13 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('../views/ResumeView.vue'),
     meta: { title: 'Resume', showLocation: true },
   },
+  {
+    // Any other path. The host serves the app for every URL, so this is what a mistyped link shows.
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: () => import('../views/NotFoundView.vue'),
+    meta: { title: 'Page not found' },
+  },
 ]
 
 const router = createRouter({
