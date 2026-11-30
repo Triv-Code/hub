@@ -20,13 +20,13 @@ Requires Node 22.18+ or 24.12+.
 
 ```sh
 npm install
-npm run dev        # start the dev server
+npm run dev        # dev server (the Worker runs too, so /api/* works)
 npm run test:unit  # run tests (Vitest)
 npm run lint       # oxlint + ESLint
 npm run build      # type-check and build for production
-npm run preview:worker  # build, then serve it the way Cloudflare does (wrangler dev)
+npm run preview    # build, then serve the production build locally
 ```
 
 ## Hosting
 
-The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) as static assets, configured in `wrangler.jsonc`. Any path that isn't a file serves `index.html`, so Vue Router handles `/resume` and `/contact` even on a refresh. Requests to `/api/*` go to the Worker in `worker/` instead. Cloudflare builds and deploys `main` automatically, and pull requests get preview URLs.
+The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) as static assets, configured in `wrangler.jsonc`. Any path that isn't a file serves `index.html`, so Vue Router handles `/resume` and `/contact` even on a refresh. Requests to `/api/*` go to the Worker in `worker/` instead. The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs the same setup in Cloudflare's runtime during `npm run dev` and `npm run preview`. Cloudflare builds and deploys `main` automatically, and pull requests get preview URLs.
