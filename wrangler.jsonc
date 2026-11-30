@@ -16,6 +16,10 @@
     // Everything else is served straight from the build output without running the Worker.
     "run_worker_first": ["/api/*"],
   },
+  // Contact form email (Cloudflare Email Sending). No recipient here on purpose: it comes
+  // from the CONTACT_DESTINATION secret, so the inbox address never appears in the repo.
+  // The free plan only delivers to verified destination addresses.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["contact@trivcode.dev"] }],
   "observability": {
     "enabled": true,
   },
