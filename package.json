@@ -8,7 +8,7 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "npm run build-only && vite preview",
     "test:unit": "vitest",
-    "build-only": "vite build",
+    "build-only": "npm run build:pdf && vite build",
     "build:pdf": "node scripts/resume-pdf/build.ts",
     "type-check": "vue-tsc --build",
     "cf-typegen": "wrangler types",
