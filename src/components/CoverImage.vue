@@ -6,6 +6,12 @@ const props = defineProps<{
   shape: 'book' | 'album'
 }>()
 
+// Ratio hint, so the browser holds the cover's space before it loads
+const sizeHints = {
+  book: { width: 2, height: 3 },
+  album: { width: 1, height: 1 },
+}
+
 const failed = ref(false)
 
 watch(
@@ -20,7 +26,10 @@ watch(
   <img
     v-if="src && !failed"
     :src="src"
+    v-bind="sizeHints[shape]"
     alt=""
+    loading="lazy"
+    decoding="async"
     class="cover"
     :class="shape"
     @error="failed = true"
