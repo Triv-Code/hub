@@ -84,8 +84,11 @@ describe('HomeView', () => {
     const wrapper = mount(HomeView)
     const [, , reading, spinning] = wrapper.findAll('article')
 
-    expect(reading!.get('cite').text()).toBe("Giovanni's Room")
-    expect(reading!.text()).toContain('James Baldwin')
+    expect(reading!.get('cite').text()).toBe('The Thrice-Bound Fool')
+    expect(reading!.text()).toContain('Christopher Buehlman')
+    expect(reading!.get('img').attributes('src')).toBe(
+      'https://covers.openlibrary.org/b/isbn/9781250621214-L.jpg?default=false',
+    )
     expect(spinning!.get('cite').text()).toBe('Get Behind Me Satan')
     expect(spinning!.text()).toContain('The White Stripes')
   })
