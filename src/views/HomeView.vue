@@ -2,7 +2,7 @@
 import { RouterLink, RouterView } from 'vue-router'
 import CoverImage from '@/components/CoverImage.vue'
 import HomeCard from '@/components/HomeCard.vue'
-import { nowReading, nowSpinning } from '@/content/now'
+import { bookCoverUrl, nowReading, nowSpinning } from '@/content/now'
 import { profile } from '@/content/profile'
 import { projects, type ProjectStatus } from '@/content/portfolio'
 import { resumeHighlights } from '@/content/resumeHighlights'
@@ -56,7 +56,7 @@ const statusLabels: Record<ProjectStatus, string> = {
           <span class="media-by">{{ nowReading.author }}</span>
         </p>
         <template #aside>
-          <CoverImage :src="nowReading.coverUrl" shape="book" />
+          <CoverImage :src="nowReading.isbn && bookCoverUrl(nowReading.isbn)" shape="book" />
         </template>
       </HomeCard>
 
