@@ -1,4 +1,9 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+  type RouteRecordRaw,
+  type RouterScrollBehavior,
+} from 'vue-router'
 import { profile } from '@/content/profile'
 import HomeView from '../views/HomeView.vue'
 
@@ -41,9 +46,18 @@ export const routes: RouteRecordRaw[] = [
   },
 ]
 
+export const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
+  if (savedPosition) return savedPosition
+  if (to.hash) return { el: to.hash }
+  // Opening or closing Contact over home leaves the page where it is
+  if (to.matched[0]?.name === 'home' && from.matched[0]?.name === 'home') return false
+  return { top: 0 }
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+  scrollBehavior,
 })
 
 router.afterEach((to) => {
