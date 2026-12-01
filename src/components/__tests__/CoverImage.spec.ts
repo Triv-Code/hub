@@ -19,6 +19,22 @@ describe('CoverImage', () => {
     expect(img.classes()).toContain('album')
   })
 
+  it('loads lazily and holds a book-shaped space until the cover arrives', () => {
+    const wrapper = mount(CoverImage, { props: { shape: 'book', src: '/covers/a.jpg' } })
+    const img = wrapper.get('img')
+
+    expect(img.attributes('loading')).toBe('lazy')
+    expect(img.attributes('decoding')).toBe('async')
+    expect([img.attributes('width'), img.attributes('height')]).toEqual(['2', '3'])
+  })
+
+  it('holds a square space for an album', () => {
+    const wrapper = mount(CoverImage, { props: { shape: 'album', src: '/covers/a.jpg' } })
+    const img = wrapper.get('img')
+
+    expect([img.attributes('width'), img.attributes('height')]).toEqual(['1', '1'])
+  })
+
   it('falls back to the frame when the image fails to load', async () => {
     const wrapper = mount(CoverImage, { props: { shape: 'book', src: '/missing.jpg' } })
 
