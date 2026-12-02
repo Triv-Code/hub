@@ -7,7 +7,7 @@ export interface Book {
 export interface Album {
   title: string
   artist: string
-  coverUrl?: string
+  releaseId?: string
 }
 
 // Open Library hosts covers by ISBN. `default=false` makes a missing cover
@@ -15,17 +15,20 @@ export interface Album {
 export const bookCoverUrl = (isbn: string) =>
   `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`
 
+// Cover Art Archive hosts covers by MusicBrainz release ID, and returns a
+// 404 for a release without front art (so the card shows its empty frame).
+export const albumCoverUrl = (releaseId: string) =>
+  `https://coverartarchive.org/release/${releaseId}/front-500`
+
 export const nowReading: Book = {
   title: 'The Thrice-Bound Fool',
   author: 'Christopher Buehlman',
   isbn: '9781250621214',
 }
 
-// Covers under /covers-local/ are local-only files (git-ignored, never
-// committed). Where they're missing, as on GitHub and in CI, the card
-// shows an empty frame instead.
+// Impulse! AS-54, the 1964 US stereo pressing
 export const nowSpinning: Album = {
-  title: 'Get Behind Me Satan',
-  artist: 'The White Stripes',
-  coverUrl: '/covers-local/get-behind-me-satan.jpg',
+  title: 'Mingus Mingus Mingus Mingus Mingus',
+  artist: 'Charles Mingus',
+  releaseId: '70d13ec1-e731-3775-b70f-c1a2fb416828',
 }

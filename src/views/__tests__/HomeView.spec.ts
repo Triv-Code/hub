@@ -89,7 +89,10 @@ describe('HomeView', () => {
     expect(reading!.get('img').attributes('src')).toBe(
       'https://covers.openlibrary.org/b/isbn/9781250621214-L.jpg?default=false',
     )
-    expect(spinning!.get('cite').text()).toBe('Get Behind Me Satan')
-    expect(spinning!.text()).toContain('The White Stripes')
+    expect(spinning!.get('cite').text()).toBe('Mingus Mingus Mingus Mingus Mingus')
+    expect(spinning!.text()).toContain('Charles Mingus')
+    expect(spinning!.get('img').attributes('src')).toBe(
+      'https://coverartarchive.org/release/70d13ec1-e731-3775-b70f-c1a2fb416828/front-500',
+    )
   })
 })
