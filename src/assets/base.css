@@ -45,10 +45,12 @@ h3 {
 
 h1 {
   font-size: var(--text-2xl);
+  color: var(--color-accent);
 }
 
 h2 {
   font-size: var(--text-xl);
+  color: var(--color-accent);
 }
 
 h3 {
@@ -68,6 +70,32 @@ a {
 
 a:hover {
   text-decoration-thickness: 2px;
+}
+
+/* Buttons (or links styled as one): accent fill, flipping to an accent outline on hover */
+.button {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.button:hover:not(:disabled) {
+  background-color: transparent;
+  color: var(--color-accent);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 /* Hidden visually but still read by screen readers and search engines */
@@ -157,6 +185,11 @@ a:hover {
   h2,
   h3 {
     break-after: avoid;
+  }
+
+  h1,
+  h2 {
+    color: var(--color-text);
   }
 
   li,

@@ -123,7 +123,7 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
         <a v-if="linkedIn" :href="linkedIn.href">LinkedIn</a>.
       </p>
 
-      <button type="submit" class="send" :disabled="isSending">
+      <button type="submit" class="button send" :disabled="isSending">
         {{ isSending ? 'Sending…' : 'Send' }}
       </button>
     </form>
@@ -201,17 +201,6 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
 
 .send {
   align-self: flex-end;
-  padding: var(--space-2) var(--space-5);
-  border: 0;
-  border-radius: var(--radius);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-  font-family: var(--font-display);
-  cursor: pointer;
-}
-
-.send:disabled {
-  cursor: progress;
-  opacity: 0.7;
+  padding-inline: var(--space-5);
 }
 </style>
