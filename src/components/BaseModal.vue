@@ -79,9 +79,17 @@ function onNativeClose() {
   if (props.open && !closingOurselves) emit('close')
 }
 
+// A press that starts inside and ends on the backdrop (e.g. selecting text
+// past the edge) also clicks the dialog, so only count presses that began there.
+let pressStartedOnBackdrop = false
+
+function onPointerdown(event: PointerEvent) {
+  pressStartedOnBackdrop = event.target === dialog.value
+}
+
 // A click on the dialog element itself (not its content) is a backdrop click.
 function onClick(event: MouseEvent) {
-  if (event.target === dialog.value) emit('close')
+  if (pressStartedOnBackdrop && event.target === dialog.value) emit('close')
 }
 </script>
 
@@ -92,6 +100,7 @@ function onClick(event: MouseEvent) {
     :aria-labelledby="titleId"
     @cancel="onCancel"
     @close="onNativeClose"
+    @pointerdown="onPointerdown"
     @click="onClick"
   >
     <div class="modal-content">

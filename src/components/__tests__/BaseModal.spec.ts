@@ -80,11 +80,27 @@ describe('BaseModal', () => {
     it('on a backdrop click, but not on a click inside the content', async () => {
       const modal = mountModal(true)
 
+      await modal.get('.body').trigger('pointerdown')
       await modal.get('.body').trigger('click')
       expect(modal.emitted('close')).toBeUndefined()
 
+      await modal.get('dialog').trigger('pointerdown')
       await modal.get('dialog').trigger('click')
       expect(modal.emitted('close')).toHaveLength(1)
+    })
+
+    // Pressing in one element and releasing in another clicks their nearest
+    // shared ancestor, so a drag from the content out to the backdrop fires
+    // `click` on the dialog itself.
+    it('not when a press inside the content is released over the backdrop', async () => {
+      const modal = mountModal(true)
+
+      await modal.get('.body').trigger('pointerdown')
+      await modal.get('dialog').trigger('click')
+
+      expect(modal.emitted('close')).toBeUndefined()
+      expect(dialogOf(modal).open).toBe(true)
+      expect(modal.get('.body').text()).toBe('Form goes here')
     })
 
     it('if the browser closes the dialog on its own', () => {
