@@ -67,7 +67,7 @@ const links = profile.links.map((link) => ({ ...link, icon: networkIcons[link.la
   font-size: var(--text-2xl);
   font-weight: 700;
   line-height: var(--leading-tight);
-  color: var(--color-text);
+  color: var(--color-accent);
   text-decoration: none;
 }
 
@@ -158,6 +158,7 @@ const links = profile.links.map((link) => ({ ...link, icon: networkIcons[link.la
 
   .name {
     font-size: 16pt;
+    color: var(--color-text);
   }
 
   .title {

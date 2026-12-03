@@ -15,7 +15,7 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
     <h1 class="visually-hidden">Resume</h1>
 
     <Teleport defer to="#header-page-actions">
-      <a class="pdf-link" href="/resume.pdf" download="Jacob-Clark-Resume.pdf">
+      <a class="button pdf-link" href="/resume.pdf" download="Jacob-Clark-Resume.pdf">
         Download <span class="visually-hidden">resume as</span> PDF
       </a>
     </Teleport>
@@ -92,14 +92,7 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
 }
 
 .pdf-link {
-  display: inline-block;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-  font-family: var(--font-display);
   font-size: var(--text-sm);
-  text-decoration: none;
 }
 
 .print-only {
