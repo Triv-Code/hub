@@ -22,6 +22,7 @@ describe('ResumeView', () => {
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
       'Summary',
       'Experience',
+      'Projects',
       'Skills',
       'Education',
     ])
@@ -42,7 +43,9 @@ describe('ResumeView', () => {
       dates: position.get('.position-dates').text(),
     }))
 
-    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['Virtual Peaker'])
+    expect(wrapper.findAll('.company h3').map((heading) => heading.text())).toEqual([
+      'Virtual Peaker',
+    ])
     expect(positions).toEqual([
       { title: 'Software Engineer', dates: 'Apr 2024 – Nov 2026' },
       { title: 'Junior Software Developer', dates: 'Apr 2022 – Apr 2024' },
@@ -52,13 +55,26 @@ describe('ResumeView', () => {
 
   it('renders each bullet with a bold lead-in and no leftover ** markers', () => {
     const wrapper = mount(ResumeView)
-    const bullets = wrapper.findAll('.highlights li')
+    const bullets = wrapper.findAll('.company .highlights li')
 
-    expect(bullets).toHaveLength(9)
+    expect(bullets).toHaveLength(7)
     bullets.forEach((bullet) => {
       expect(bullet.find('strong').exists()).toBe(true)
       expect(bullet.text()).not.toContain('**')
     })
+  })
+
+  it('shows the hub project, linked to the site, with its tech and two bullets', () => {
+    const wrapper = mount(ResumeView)
+    const project = wrapper.get('.project')
+    const link = project.get('h3 a')
+
+    expect(project.get('h3').text().replace(/\s+/g, ' ')).toBe('Hub, personal site · trivcode.dev')
+    expect(link.attributes('href')).toBe('https://trivcode.dev')
+    expect(project.get('.project-meta').text()).toBe(
+      'Vue 3 · TypeScript · Vite · Cloudflare Workers · Vitest · GitHub Actions',
+    )
+    expect(project.findAll('.highlights li')).toHaveLength(2)
   })
 
   it('links Download PDF to the resume file, with a clear name and filename', () => {

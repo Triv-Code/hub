@@ -46,6 +46,16 @@ export interface ResumeSkill {
   keywords: string[]
 }
 
+export interface ResumeProject {
+  name: string
+  /** Shown as a link next to the name. */
+  url?: string
+  /** The project's tech, listed under its name. */
+  keywords?: string[]
+  /** Bullet points, like work highlights (a leading **bold phrase** works here too). */
+  highlights?: string[]
+}
+
 export interface ResumeEducation {
   institution: string
   area: string
@@ -57,8 +67,10 @@ export interface ResumeEducation {
 export interface Resume {
   basics: ResumeBasics
   work: ResumeWork[]
+  /** Optional so a tailored copy can drop it. */
+  projects?: ResumeProject[]
   skills: ResumeSkill[]
   education: ResumeEducation[]
-  /** Not part of the JSON Resume schema: a one-line note about work before tech. */
+  /** Not part of the JSON Resume schema: a one-line note about work before tech. Shown on /resume only, not in the PDF. */
   earlierCareer?: string
 }

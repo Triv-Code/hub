@@ -4,7 +4,8 @@
     "label": "Software Engineer · Front-end focused full-stack",
     "email": "",
     "phone": "",
-    "summary": "Software engineer with ~5 years building complex, data-heavy interfaces in Vue and JavaScript, plus the Node.js APIs, scheduled workers, and MySQL data behind them. Led and owned a scheduling feature used by every customer. Strong at turning loose requirements into clear UX, shaping product decisions, and making hard logic testable. Design background, AngularJS-to-Vue migration experience, daily AI-assisted work in Claude Code.",
+    "url": "https://trivcode.dev",
+    "summary": "Software engineer with ~5 years building complex, data-heavy interfaces in Vue and JavaScript, plus the Node.js APIs, scheduled workers, and MySQL data behind them. Led and owned a scheduling feature used by every customer. Strong at turning loose requirements into clear UX, shaping product decisions, and making hard logic testable. Design background, AngularJS-to-Vue migration experience, daily AI-assisted work in Claude Code, and a recent Vue 3 + TypeScript project with its own CI/CD.",
     "location": {
       "city": "Louisville",
       "region": "KY",
@@ -32,14 +33,12 @@
       "startDate": "2024-04",
       "endDate": "2026-11",
       "highlights": [
-        "**Led a greenfield event-scheduling feature that replaced the legacy flow for every customer.** Wrote ~90% of the code and owned it for 2.5 years; designed much of its interaction model with Product and Design from static mockups, including data-driven command editors with validation and contextual warnings, and override prompts that let users accept responsibility for bypassing API errors.",
+        "**Led a greenfield event-scheduling feature that replaced the legacy flow for every customer.** Wrote ~90% of the code and owned it for 2.5 years; shaped its interaction model with Product and Design, including data-driven command editors with validation and override prompts for bypassing API errors.",
         "**Proactively made it impossible to build an invalid schedule template.** Rebuilt timing logic that earlier fixes couldn't solve without regressions, moving time and anchor logic out of UI components into three tested modules; went from zero tests to full method coverage plus ~20 user-flow scenario tests.",
         "**Influenced how the product was packaged for sale.** Separated two major features into independently configurable modules so sales packages could mix and match them without engineering work; also found, verified, and championed a cross-device capability Product hadn't known existed.",
-        "**Turned another team's upcoming build into the business case for a self-initiated refactor.** Made the feature reusable for another product team, moved data parsing out of Vuex, extracted CSV logic, and cut redundant API calls ~50% with staleness checks; then, as the feature's go-to expert, led 4 review rounds of their build that caught regressions and data-sync bugs.",
+        "**Turned another team's upcoming build into the business case for a self-initiated refactor.** Made the feature reusable, moved data parsing out of Vuex, and cut redundant API calls ~50% with staleness checks; then led 4 review rounds of the other team's build, catching regressions and data-sync bugs.",
         "**Designed a stackable role model within a legacy permissions system:** suite-wide read roles, write roles scoped by responsibility, and access limited to the specific device groups a user manages; co-designed the cross-team naming convention, and another product team followed the pattern.",
         "**Built the company's first soft-delete for devices,** updating API, scheduled-worker, reporting, and UI queries to correctly include or exclude deleted records; the pattern was reused for other data models.",
-        "**Hardened a nightly device sync** after an enrollment bug, handling ~8 status-driven back-end flows and re-enrolling lapsed devices instead of dropping them.",
-        "**Co-created company-wide training** as a long-standing member of the paid training team, alongside full-time engineering work: slide decks, quizzes, and guided assignments, including role-specific tracks.",
         "**Designed a human-in-the-loop Claude Code workflow** with a permission allow/deny list and review gates before every commit and push; coached colleagues from light AI use toward similar workflows."
       ]
     },
@@ -60,27 +59,59 @@
       "endDate": "2022-04"
     }
   ],
+  "projects": [
+    {
+      "name": "Hub, personal site",
+      "url": "https://trivcode.dev",
+      "keywords": ["Vue 3", "TypeScript", "Vite", "Cloudflare Workers", "Vitest", "GitHub Actions"],
+      "highlights": [
+        "Designed and built a Vue 3 + strict TypeScript site: resume page and PDF from one typed JSON source, a serverless contact form with shared validation, and accessible theming and modals.",
+        "Set up CI (lint, type-check, 200+ tests, and a privacy scan that blocks contact details from shipping) with automatic deploys and PR previews; built with Claude Code, reviewing every diff."
+      ]
+    }
+  ],
   "skills": [
     {
       "name": "Front end",
       "keywords": [
-        "Vue.js",
-        "Vuex",
+        "Vue 3 (Composition API)",
+        "Vue 2 / Vuex",
         "JavaScript",
         "TypeScript",
+        "Vue Router",
+        "Vite",
         "HTML5",
         "CSS",
-        "Chart.js",
-        "AngularJS"
+        "Chart.js"
       ]
     },
     {
       "name": "Back end",
-      "keywords": ["Node.js", "Express", "REST APIs", "MySQL", "Sequelize", "scheduled workers"]
+      "keywords": [
+        "Node.js",
+        "Express",
+        "REST APIs",
+        "MySQL",
+        "Sequelize",
+        "scheduled workers",
+        "Cloudflare Workers"
+      ]
     },
     {
       "name": "Testing & tools",
-      "keywords": ["Jest", "Mocha", "Git", "GitHub", "Figma", "Claude Code", "GitHub Copilot"]
+      "keywords": [
+        "Vitest",
+        "Vue Test Utils",
+        "Jest",
+        "Mocha",
+        "GitHub Actions (CI/CD)",
+        "Docker (local dev)",
+        "Git",
+        "GitHub",
+        "Figma",
+        "Claude Code",
+        "GitHub Copilot"
+      ]
     }
   ],
   "education": [

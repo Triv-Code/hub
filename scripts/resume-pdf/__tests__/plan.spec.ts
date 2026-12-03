@@ -105,6 +105,17 @@ describe('checkResumeShape', () => {
       'acme.json is missing or has the wrong type for: work, skills',
     )
   })
+
+  it('accepts a resume without projects, since a tailored copy may drop them', () => {
+    const { projects: _projects, ...withoutProjects } = resume
+    expect(checkResumeShape(withoutProjects, 'acme.json')).toBe(withoutProjects)
+  })
+
+  it('rejects projects that are not a list', () => {
+    expect(() => checkResumeShape({ ...resume, projects: {} }, 'acme.json')).toThrow(
+      'acme.json is missing or has the wrong type for: projects',
+    )
+  })
 })
 
 describe('contactRuns', () => {
@@ -116,12 +127,19 @@ describe('contactRuns', () => {
     ])
   })
 
-  it('puts the email and phone first in the private version, with no form link', () => {
-    const runs = contactRuns(resume, details)
-    expect(runs.slice(0, 2)).toEqual([
+  it('puts the email, phone and site first in the private version, with no form link', () => {
+    expect(contactRuns(resume, details)).toEqual([
       { text: 'name@example.com', link: 'mailto:name@example.com' },
       { text: '555-555-0100' },
+      { text: 'trivcode.dev', link: 'https://trivcode.dev' },
+      { text: 'github.com/Triv-Code', link: 'https://github.com/Triv-Code' },
+      { text: 'linkedin.com/in/jacobclarkdev', link: 'https://www.linkedin.com/in/jacobclarkdev' },
     ])
+  })
+
+  it('leaves the site out of the private version when the resume has no url', () => {
+    const { url: _url, ...basics } = resume.basics
+    const runs = contactRuns({ ...resume, basics }, details)
     expect(runs.some((run) => run.text.includes('trivcode.dev'))).toBe(false)
   })
 })

@@ -3,6 +3,7 @@ import {
   formatDateRange,
   formatLocation,
   formatResumeDate,
+  formatUrl,
   groupWorkByCompany,
   parseHighlight,
 } from '../format'
@@ -40,6 +41,24 @@ describe('formatLocation', () => {
   it('skips missing parts and handles no location', () => {
     expect(formatLocation({ city: 'Louisville' })).toBe('Louisville')
     expect(formatLocation(undefined)).toBe('')
+  })
+})
+
+describe('formatUrl', () => {
+  it('drops the scheme and a leading www', () => {
+    expect(formatUrl('https://trivcode.dev')).toBe('trivcode.dev')
+    expect(formatUrl('https://www.linkedin.com/in/jacobclarkdev')).toBe(
+      'linkedin.com/in/jacobclarkdev',
+    )
+    expect(formatUrl('http://example.com/a')).toBe('example.com/a')
+  })
+
+  it('drops a trailing slash', () => {
+    expect(formatUrl('https://trivcode.dev/')).toBe('trivcode.dev')
+  })
+
+  it('keeps www when it is not at the start of the host', () => {
+    expect(formatUrl('https://wwwx.dev')).toBe('wwwx.dev')
   })
 })
 
