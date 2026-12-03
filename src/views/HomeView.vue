@@ -9,7 +9,7 @@ import { resumeHighlights } from '@/content/resumeHighlights'
 
 const statusLabels: Record<ProjectStatus, string> = {
   planned: 'Planned',
-  'in-progress': 'In progress',
+  'in-progress': 'To Be Continued...',
   shipped: 'Shipped',
 }
 </script>
@@ -46,7 +46,7 @@ const statusLabels: Record<ProjectStatus, string> = {
           <li v-for="highlight in resumeHighlights" :key="highlight">{{ highlight }}</li>
         </ul>
         <RouterLink to="/resume" class="card-link">
-          View full resume <span aria-hidden="true">→</span>
+          Full Resume <span aria-hidden="true">&gt;&gt;</span>
         </RouterLink>
       </HomeCard>
 
@@ -200,6 +200,7 @@ const statusLabels: Record<ProjectStatus, string> = {
 }
 
 .card-link {
+  align-self: flex-end;
   margin-top: auto;
   font-family: var(--font-display);
   font-size: var(--text-sm);

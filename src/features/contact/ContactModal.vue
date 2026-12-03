@@ -40,15 +40,15 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
 </script>
 
 <template>
-  <BaseModal :open="true" title="Get in touch" @close="close">
+  <BaseModal :open="true" title="Drop a line..." @close="close">
     <div v-if="status === 'sent'" class="result" role="status">
-      <p>Thanks, your message is on its way. I'll reply by email.</p>
+      <p class="sign-off">See You Space Cowboy...</p>
+      <p>Your message is on its way, and I'll reply by email.</p>
     </div>
 
     <form v-else class="form" novalidate @submit.prevent="onSubmit">
       <p class="intro">
-        Send me a message and I'll reply by email. You can also reach me on
-        <a v-if="linkedIn" :href="linkedIn.href">LinkedIn</a>.
+        Hiring, building something, or just want to talk shop? Leave a note and I'll write back.
       </p>
 
       <div class="field">
@@ -115,7 +115,7 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
       />
 
       <p v-if="status === 'verification-failed'" class="notice" role="alert">
-        I couldn't confirm you're not a bot yet. Wait a moment and try again, or reach me on
+        Buffering! Buffering! I couldn't confirm you're not a bot yet. Try again, or reach me on
         <a v-if="linkedIn" :href="linkedIn.href">LinkedIn</a>.
       </p>
       <p v-else-if="status === 'error'" class="notice" role="alert">
@@ -192,6 +192,13 @@ const describedBy = (field: ContactField) => (errors[field] ? `contact-${field}-
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+.sign-off {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-accent);
 }
 
 .notice {

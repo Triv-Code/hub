@@ -28,13 +28,13 @@ export const profile: Profile = {
   title: resume.basics.label,
   location: formatLocation(resume.basics.location),
   bio: [
-    "I'm a front-end focused full-stack engineer who likes the hard parts of building interfaces: flows where users can get themselves into trouble, logic that has to stay right no matter what order someone clicks in, and data-heavy screens that still need to be easy to read. I've spent nearly five years doing that in Vue, Node.js, and MySQL, and I'm now adding Vue 3, TypeScript, and React.",
+    "I'm a front-end focused full-stack engineer who likes the hard parts of building interfaces: flows where users can't get themselves into trouble, logic that has to stay right no matter what order someone clicks in, and data-heavy screens that still need to be easy to read. I've spent nearly five years doing that in Vue, Node.js, and MySQL. I built this site in Vue 3 and TypeScript; React is next.",
     'Before software, I worked in photography and design, so I care how things look and feel.',
   ],
   glance: [
     { label: 'Focus', value: 'Complex UIs and foolproof UX' },
-    { label: 'Stack', value: 'Vue · JavaScript · Node.js · MySQL' },
-    { label: 'Learning', value: 'Vue 3 · TypeScript · React' },
+    { label: 'Stack', value: 'Vue · TypeScript · Node.js · Express · MySQL' },
+    { label: 'Learning', value: 'React · PostgreSQL' },
     { label: 'Open to', value: 'Remote or hybrid roles' },
   ],
   links: resume.basics.profiles.map(({ network, url }) => ({ label: network, href: url })),

@@ -88,7 +88,7 @@ describe('contact flow', () => {
     await waitForRoute(router, 'contact')
 
     expect(dialogOpen(app)).toBe(true)
-    expect(app.get('dialog h2').text()).toBe('Get in touch')
+    expect(app.get('dialog h2').text()).toBe('Drop a line...')
     // The browser focuses the autofocus field when the dialog opens (checked in a real browser)
     expect(app.get('#contact-name').attributes('autofocus')).toBeDefined()
 
@@ -129,7 +129,8 @@ describe('contact flow', () => {
     finishSending({ status: 'sent' })
     await flushPromises()
     const result = app.get('.result')
-    expect(result.text()).toBe("Thanks, your message is on its way. I'll reply by email.")
+    expect(result.text()).toContain('See You Space Cowboy...')
+    expect(result.text()).toContain("Your message is on its way, and I'll reply by email.")
     expect(result.attributes('role')).toBe('status')
     expect(app.find('form').exists()).toBe(false)
 
@@ -205,7 +206,7 @@ describe('contact flow', () => {
     await app.get('form').trigger('submit')
     await flushPromises()
 
-    expect(app.get('.result').text()).toContain('your message is on its way')
+    expect(app.get('.result').text()).toContain('Your message is on its way')
     expect(sent).toEqual([])
   })
 

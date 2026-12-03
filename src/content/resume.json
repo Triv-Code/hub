@@ -63,11 +63,20 @@
   "skills": [
     {
       "name": "Front end",
-      "keywords": ["Vue.js", "Vuex", "JavaScript", "HTML5", "CSS", "Chart.js", "AngularJS"]
+      "keywords": [
+        "Vue.js",
+        "Vuex",
+        "JavaScript",
+        "TypeScript",
+        "HTML5",
+        "CSS",
+        "Chart.js",
+        "AngularJS"
+      ]
     },
     {
       "name": "Back end",
-      "keywords": ["Node.js", "REST APIs", "MySQL", "Sequelize", "scheduled workers"]
+      "keywords": ["Node.js", "Express", "REST APIs", "MySQL", "Sequelize", "scheduled workers"]
     },
     {
       "name": "Testing & tools",
