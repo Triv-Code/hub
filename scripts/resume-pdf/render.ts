@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 import {
   formatLocation,
   formatResumeDate,
+  formatUrl,
   groupWorkByCompany,
   parseHighlight,
 } from '../../src/features/resume/format.ts'
@@ -38,18 +39,18 @@ const ASCENT: Record<FontName, number> = {
 
 const INCH = 72
 const PAGE = { width: 8.5 * INCH, height: 11 * INCH }
-const MARGIN = { x: 0.7 * INCH, y: 0.55 * INCH }
+const MARGIN = { x: 0.7 * INCH, y: 0.5 * INCH }
 const CONTENT_WIDTH = PAGE.width - 2 * MARGIN.x
 
 const COLOR = { ink: '#1a1a1a', muted: '#555555', accent: '#556B2F' }
 
-const BODY = 10.5
+const BODY = 10.25
 /** Line height as a multiple of the font size. */
-const LEADING = 1.22
+const LEADING = 1.18
 /** Space above each section heading. */
-const SECTION_GAP = 8
+const SECTION_GAP = 7
 /** Space above each bullet. */
-const BULLET_GAP = 2
+const BULLET_GAP = 1.5
 const BULLET_INDENT = 12
 
 interface Style {
@@ -166,6 +167,16 @@ export function renderResumePdf(resume: Resume, options: RenderOptions): Promise
     y += SECTION_GAP * 0.7
   }
 
+  function bullets(highlights: string[]) {
+    for (const highlight of highlights) {
+      const { lead, text } = parseHighlight(highlight)
+      const runs: Run[] = lead ? [{ text: `${lead} `, font: 'bold' }, { text }] : [{ text }]
+      y += BULLET_GAP
+      paragraph([{ text: '•' }], STYLE.bullet, MARGIN.x, y, BULLET_INDENT)
+      y = paragraph(runs, STYLE.bullet, MARGIN.x + BULLET_INDENT, y, CONTENT_WIDTH - BULLET_INDENT)
+    }
+  }
+
   // Header
   row([{ text: basics.name }], STYLE.name, [{ text: basics.label }], STYLE.tagline, 0.36)
   y += 3
@@ -200,12 +211,23 @@ export function renderResumePdf(resume: Resume, options: RenderOptions): Promise
       )
     }
     y += 4
-    for (const highlight of company.highlights) {
-      const { lead, text } = parseHighlight(highlight)
-      const runs: Run[] = lead ? [{ text: `${lead} `, font: 'bold' }, { text }] : [{ text }]
-      y += BULLET_GAP
-      paragraph([{ text: '•' }], STYLE.bullet, MARGIN.x, y, BULLET_INDENT)
-      y = paragraph(runs, STYLE.bullet, MARGIN.x + BULLET_INDENT, y, CONTENT_WIDTH - BULLET_INDENT)
+    bullets(company.highlights)
+  }
+
+  if (resume.projects?.length) {
+    section('Projects')
+    for (const project of resume.projects) {
+      const title: Run[] = [{ text: project.name, font: 'bold' }]
+      if (project.url) {
+        title.push({ text: ' · ' }, { text: formatUrl(project.url), link: project.url })
+      }
+      y = paragraph(title, STYLE.role, MARGIN.x, y, CONTENT_WIDTH)
+      if (project.keywords?.length) {
+        const keywords = [{ text: project.keywords.join(', ') }]
+        y = paragraph(keywords, STYLE.note, MARGIN.x, y, CONTENT_WIDTH)
+      }
+      y += 2
+      bullets(project.highlights ?? [])
     }
   }
 
@@ -224,9 +246,6 @@ export function renderResumePdf(resume: Resume, options: RenderOptions): Promise
     const left: Run[] = [{ text: school.institution, font: 'bold' }, { text: ` · ${detail}` }]
     const year = school.endDate ? formatResumeDate(school.endDate) : ''
     row(left, STYLE.role, [{ text: year }], STYLE.aside, 0.72)
-  }
-  if (resume.earlierCareer) {
-    y = paragraph([{ text: resume.earlierCareer }], STYLE.note, MARGIN.x, y, CONTENT_WIDTH)
   }
 
   doc.end()

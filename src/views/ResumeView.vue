@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { resume } from '@/content/resume'
-import { formatResumeDate, groupWorkByCompany, parseHighlight } from '@/features/resume/format'
+import {
+  formatResumeDate,
+  formatUrl,
+  groupWorkByCompany,
+  parseHighlight,
+} from '@/features/resume/format'
 
-const { basics, skills, education, earlierCareer } = resume
+const { basics, projects = [], skills, education, earlierCareer } = resume
 
 const companies = groupWorkByCompany(resume.work).map((company) => ({
   ...company,
@@ -42,6 +47,27 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
         </ul>
         <ul class="highlights">
           <li v-for="highlight in company.highlights" :key="highlight.text">
+            <strong v-if="highlight.lead">{{ highlight.lead }}</strong>
+            {{ highlight.text }}
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <section v-if="projects.length" class="section" aria-labelledby="projects-heading">
+      <h2 id="projects-heading" class="section-title">Projects</h2>
+      <article v-for="project in projects" :key="project.name" class="project">
+        <h3 class="project-name">
+          {{ project.name }}
+          <template v-if="project.url">
+            · <a :href="project.url">{{ formatUrl(project.url) }}</a>
+          </template>
+        </h3>
+        <p v-if="project.keywords?.length" class="project-meta">
+          {{ project.keywords.join(' · ') }}
+        </p>
+        <ul class="highlights">
+          <li v-for="highlight in project.highlights?.map(parseHighlight)" :key="highlight.text">
             <strong v-if="highlight.lead">{{ highlight.lead }}</strong>
             {{ highlight.text }}
           </li>
@@ -135,13 +161,15 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
   margin: 0;
 }
 
-.company {
+.company,
+.project {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.company-meta {
+.company-meta,
+.project-meta {
   max-width: none;
   color: var(--color-muted);
 }
@@ -193,6 +221,7 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
   .resume,
   .section,
   .company,
+  .project,
   .positions,
   .education,
   .highlights,
@@ -223,11 +252,13 @@ const companies = groupWorkByCompany(resume.work).map((company) => ({
     font-size: 11pt;
   }
 
-  .company-name {
+  .company-name,
+  .project-name {
     font-size: 10.5pt;
   }
 
-  .company-meta {
+  .company-meta,
+  .project-meta {
     margin-block: 2pt 4pt;
     font-size: 9pt;
   }

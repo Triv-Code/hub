@@ -12,6 +12,7 @@
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
+import { formatUrl } from '../../src/features/resume/format.ts'
 import type { Resume } from '../../src/features/resume/types.ts'
 import type { Run } from './render.ts'
 
@@ -88,6 +89,7 @@ export function checkResumeShape(value: unknown, source: string): Resume {
     typeof resume?.basics?.summary !== 'string' && 'basics.summary',
     !Array.isArray(resume?.basics?.profiles) && 'basics.profiles',
     !Array.isArray(resume?.work) && 'work',
+    resume?.projects !== undefined && !Array.isArray(resume.projects) && 'projects',
     !Array.isArray(resume?.skills) && 'skills',
     !Array.isArray(resume?.education) && 'education',
   ].filter(Boolean)
@@ -122,18 +124,20 @@ export function privateOutputPath(
   return output
 }
 
-/** The contact line after the location: email and phone (private) or the form link, then profiles. */
+/**
+ * The contact line after the location, then the profiles.
+ * Private: email, phone, then the site (basics.url). Public: the contact
+ * form link, which already carries the site's address.
+ */
 export function contactRuns(resume: Resume, details?: PrivateDetails): Run[] {
-  const profiles: Run[] = resume.basics.profiles.map((profile) => ({
-    text: profile.url.replace(/^https?:\/\/(www\.)?/, ''),
-    link: profile.url,
-  }))
+  const link = (url: string): Run => ({ text: formatUrl(url), link: url })
+  const site = resume.basics.url ? [link(resume.basics.url)] : []
 
   const direct: Run[] = details
-    ? [{ text: details.email, link: `mailto:${details.email}` }, { text: details.phone }]
-    : [{ text: 'trivcode.dev/contact', link: CONTACT_FORM }]
+    ? [{ text: details.email, link: `mailto:${details.email}` }, { text: details.phone }, ...site]
+    : [link(CONTACT_FORM)]
 
-  return [...direct, ...profiles]
+  return [...direct, ...resume.basics.profiles.map((profile) => link(profile.url))]
 }
 
 /** The repo root, from this file's location (scripts/resume-pdf/). */

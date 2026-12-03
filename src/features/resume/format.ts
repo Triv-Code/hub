@@ -22,6 +22,11 @@ export function formatLocation(location: ResumeLocation | undefined): string {
   return [location.city, location.region].filter(Boolean).join(', ')
 }
 
+/** "https://www.linkedin.com/in/x" → "linkedin.com/in/x": a link's address as printed text. */
+export function formatUrl(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+}
+
 /** "Apr 2024 – Nov 2026", or "Apr 2024 – Present" when there's no end date. */
 export function formatDateRange(start: string, end?: string): string {
   const to = end ? formatResumeDate(end) : 'Present'
