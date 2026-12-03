@@ -20,26 +20,31 @@ vi.mock('../send', async (importOriginal) => ({
 }))
 
 // A stand-in for Cloudflare's Turnstile script: passes right away, and hands
-// out a new token each time the form asks for one.
+// out a new token each time the form asks for one. Set `turnstileBlocked` to
+// act as if the script couldn't load (e.g. blocked by the browser).
 let tokens = 0
+let turnstileBlocked = false
 const turnstileReset = vi.fn<() => void>()
 vi.mock('../turnstile', async (importOriginal) => {
   const original = await importOriginal<typeof import('../turnstile')>()
   let issueToken = () => {}
   return {
     ...original,
-    loadTurnstile: async () => ({
-      render: (_container: HTMLElement, options: TurnstileOptions) => {
-        issueToken = () => options.callback(`token-${++tokens}`)
-        issueToken()
-        return 'widget-1'
-      },
-      reset: () => {
-        turnstileReset()
-        issueToken()
-      },
-      remove: () => {},
-    }),
+    loadTurnstile: async () => {
+      if (turnstileBlocked) throw new Error('Turnstile could not load')
+      return {
+        render: (_container: HTMLElement, options: TurnstileOptions) => {
+          issueToken = () => options.callback(`token-${++tokens}`)
+          issueToken()
+          return 'widget-1'
+        },
+        reset: () => {
+          turnstileReset()
+          issueToken()
+        },
+        remove: () => {},
+      }
+    },
   }
 })
 
@@ -49,6 +54,7 @@ let wrapper: VueWrapper | undefined
 
 afterEach(() => {
   sent.length = 0
+  turnstileBlocked = false
   turnstileReset.mockClear()
   wrapper?.unmount()
   wrapper = undefined
@@ -163,6 +169,23 @@ describe('contact flow', () => {
     await app.get('form').trigger('submit')
     expect(sent).toHaveLength(2)
     expect(sent[1]!.turnstileToken).not.toBe(sent[0]!.turnstileToken)
+  })
+
+  it('when the spam check can’t load, says so and points to LinkedIn', async () => {
+    turnstileBlocked = true
+    const { app } = await visit('/contact')
+    await app.get('#contact-name').setValue('Pat Lee')
+    await app.get('#contact-email').setValue('pat@example.com')
+    await app.get('#contact-message').setValue('Hi Jacob, loved the site.')
+
+    await app.get('form').trigger('submit')
+    await flushPromises()
+
+    const notice = app.get('.notice')
+    expect(notice.text()).toContain('No Bots Allowed!')
+    expect(notice.attributes('role')).toBe('alert')
+    expect(notice.get('a').text()).toBe('LinkedIn')
+    expect(sent).toHaveLength(0)
   })
 
   it('opens directly from a /contact link, over the home page', async () => {
