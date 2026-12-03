@@ -6,8 +6,10 @@ import { loadTurnstile, siteKeyFor, type TurnstileApi } from './turnstile'
 const emit = defineEmits<{
   /** A fresh, single-use token is ready. */
   verified: [token: string]
-  /** The token expired or the check failed; any token held is no longer usable. */
+  /** The token expired; any token held is no longer usable. */
   unverified: []
+  /** The script couldn't load or the widget failed; no token is coming unless it recovers. */
+  unavailable: []
 }>()
 
 const container = useTemplateRef('container')
@@ -20,7 +22,7 @@ onMounted(async () => {
   try {
     api = await loadTurnstile()
   } catch {
-    emit('unverified')
+    emit('unavailable')
     return
   }
   // The form may have closed while the script loaded
@@ -33,7 +35,7 @@ onMounted(async () => {
     action: 'contact',
     callback: (token) => emit('verified', token),
     'expired-callback': () => emit('unverified'),
-    'error-callback': () => emit('unverified'),
+    'error-callback': () => emit('unavailable'),
   })
 })
 

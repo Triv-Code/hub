@@ -9,7 +9,8 @@ import {
   type ContactFields,
 } from './validateContact'
 
-export type ContactFormStatus = 'idle' | 'sending' | 'sent' | 'verification-failed' | 'error'
+export type ContactFormStatus =
+  'idle' | 'sending' | 'sent' | 'verification-failed' | 'verification-unavailable' | 'error'
 
 export interface ContactFormOptions {
   /** Ask Turnstile for a new token. Called after each attempt that didn't end in "sent". */
@@ -26,6 +27,9 @@ export interface ContactFormOptions {
  *   filled honeypot skips sending and still reports "sent".
  * - Needs a Turnstile token (`setVerification`) before it sends. Tokens work
  *   once, so each attempt uses up the current one.
+ * - Submitting without a token says why: "verification-failed" while the check
+ *   may still come through, "verification-unavailable" once the widget has
+ *   failed (`setVerificationUnavailable`), until a new token arrives.
  * - Field errors from the server are shown like the form's own.
  * - Ignores repeat submits while a send is in progress.
  */
@@ -40,6 +44,7 @@ export function useContactForm(send: SendContactMessage, options: ContactFormOpt
   const status = ref<ContactFormStatus>('idle')
   const isSending = computed(() => status.value === 'sending')
   let verificationToken = ''
+  let verificationUnavailable = false
 
   function setErrors(next: ContactErrors) {
     for (const field of FIELD_ORDER) {
@@ -64,10 +69,16 @@ export function useContactForm(send: SendContactMessage, options: ContactFormOpt
 
   function setVerification(token: string) {
     verificationToken = token
+    verificationUnavailable = false
   }
 
   function clearVerification() {
     verificationToken = ''
+  }
+
+  function setVerificationUnavailable() {
+    verificationToken = ''
+    verificationUnavailable = true
   }
 
   /**
@@ -88,7 +99,7 @@ export function useContactForm(send: SendContactMessage, options: ContactFormOpt
     }
 
     if (!verificationToken) {
-      status.value = 'verification-failed'
+      status.value = verificationUnavailable ? 'verification-unavailable' : 'verification-failed'
       return null
     }
 
@@ -114,5 +125,14 @@ export function useContactForm(send: SendContactMessage, options: ContactFormOpt
     return null
   }
 
-  return { fields, errors, status, isSending, submit, setVerification, clearVerification }
+  return {
+    fields,
+    errors,
+    status,
+    isSending,
+    submit,
+    setVerification,
+    clearVerification,
+    setVerificationUnavailable,
+  }
 }

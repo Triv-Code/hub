@@ -191,6 +191,42 @@ describe('useContactForm', () => {
       expect(send.mock.calls[1]![0].turnstileToken).toBe('token-2')
       expect(form.status.value).toBe('sent')
     })
+
+    it('says the check is unavailable once the widget has failed', async () => {
+      const send = vi.fn<SendContactMessage>()
+      const { form } = verifiedForm(send)
+
+      form.setVerificationUnavailable()
+      await form.submit()
+
+      expect(send).not.toHaveBeenCalled()
+      expect(form.status.value).toBe('verification-unavailable')
+    })
+
+    it('sends normally if the widget recovers with a new token', async () => {
+      const send = vi.fn<SendContactMessage>().mockResolvedValue(sentResult)
+      const form = useContactForm(send)
+      fillValid(form)
+
+      form.setVerificationUnavailable()
+      form.setVerification('token-2')
+      await form.submit()
+
+      expect(send.mock.calls[0]![0].turnstileToken).toBe('token-2')
+      expect(form.status.value).toBe('sent')
+    })
+
+    it('goes back to "not yet" after a recovered token expires', async () => {
+      const form = useContactForm(vi.fn<SendContactMessage>())
+      fillValid(form)
+
+      form.setVerificationUnavailable()
+      form.setVerification('token-2')
+      form.clearVerification()
+      await form.submit()
+
+      expect(form.status.value).toBe('verification-failed')
+    })
   })
 
   describe('honeypot', () => {
