@@ -10,7 +10,8 @@ export interface Project {
 export const projects: Project[] = [
   {
     name: 'D&D Character Creator',
-    description: 'A character builder for tabletop RPGs, in Vue 3 + TypeScript.',
+    description:
+      'A character builder for tabletop RPGs: a React front end on an Express API and PostgreSQL.',
     status: 'in-progress',
   },
   {

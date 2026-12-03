@@ -38,7 +38,7 @@ describe('HomeView', () => {
       }))
 
     expect(facts.map((fact) => fact.label)).toEqual(['Focus', 'Stack', 'Learning', 'Open to'])
-    expect(facts[2]!.value).toBe('Vue 3 · TypeScript · React')
+    expect(facts[2]!.value).toBe('React · PostgreSQL')
   })
 
   it('shows the four cards in order, each an article named by its h2', () => {
@@ -65,7 +65,7 @@ describe('HomeView', () => {
     }))
 
     expect(projects).toEqual([
-      { name: 'D&D Character Creator', status: 'In progress' },
+      { name: 'D&D Character Creator', status: 'To Be Continued...' },
       { name: 'Collection Tracker', status: 'Planned' },
     ])
   })
@@ -76,7 +76,7 @@ describe('HomeView', () => {
     const link = resume.getComponent(RouterLinkStub)
 
     expect(resume.findAll('li')).toHaveLength(3)
-    expect(link.text()).toBe('View full resume →')
+    expect(link.text()).toBe('Full Resume >>')
     expect(link.props('to')).toBe('/resume')
   })
 
