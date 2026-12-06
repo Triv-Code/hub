@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import data from '../../../src/content/resume.json' with { type: 'json' }
 import type { Resume } from '../../../src/features/resume/types.ts'
@@ -15,6 +16,36 @@ function pageCount(pdf: Buffer): number {
 /** The link targets in the PDF, from its link annotations. */
 function links(pdf: Buffer): string[] {
   return [...pdf.toString('latin1').matchAll(/\/URI \(([^)]*)\)/g)].map((match) => match[1]!)
+}
+
+/**
+ * The text each embedded glyph stands for, from the fonts' ToUnicode maps.
+ * pdfkit compresses every stream, so each one is inflated before reading.
+ * A ligature glyph shows up as one glyph mapped to two or more characters.
+ */
+function glyphTexts(pdf: Buffer): string[] {
+  const raw = pdf.toString('latin1')
+  const texts: string[] = []
+  for (const match of raw.matchAll(/stream\r?\n/g)) {
+    const start = match.index + match[0].length
+    const end = raw.indexOf('endstream', start)
+    let body: string
+    try {
+      body = inflateSync(pdf.subarray(start, end)).toString('latin1')
+    } catch {
+      continue // not a deflated stream (e.g. an embedded font program)
+    }
+    if (!body.includes('beginbfrange') && !body.includes('beginbfchar')) continue
+    // Each entry maps glyph codes to UTF-16BE hex, e.g. <0000> <0002> [<0066> <0066 0069>].
+    for (const hex of body.matchAll(/<([0-9a-fA-F ]{4,})>/g)) {
+      const units = hex[1]!
+        .replace(/ /g, '')
+        .match(/.{4}/g)!
+        .map((unit) => parseInt(unit, 16))
+      texts.push(String.fromCharCode(...units))
+    }
+  }
+  return texts
 }
 
 describe('renderResumePdf', () => {
@@ -50,6 +81,14 @@ describe('renderResumePdf', () => {
 
     expect(pageCount(pdf)).toBe(1)
     expect(links(pdf)).toEqual(['https://trivcode.dev/contact'])
+  })
+
+  it('draws "fi", "fl" and "ff" as separate letters, so copied text stays intact', async () => {
+    const pdf = await renderResumePdf(resume, { contact })
+    const texts = glyphTexts(pdf)
+
+    expect(texts.length).toBeGreaterThan(0)
+    expect(texts.filter((text) => /^(fi|fl|ff|ffi|ffl)$/.test(text))).toEqual([])
   })
 
   it('fails instead of spilling onto a second page', async () => {

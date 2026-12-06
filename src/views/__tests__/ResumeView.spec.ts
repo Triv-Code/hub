@@ -36,7 +36,7 @@ describe('ResumeView', () => {
     })
   })
 
-  it('shows the company once, with all three positions and their dates', () => {
+  it('shows the company once, with each position row and its dates', () => {
     const wrapper = mount(ResumeView)
     const positions = wrapper.findAll('.position').map((position) => ({
       title: position.get('.position-title').text(),
@@ -48,8 +48,10 @@ describe('ResumeView', () => {
     ])
     expect(positions).toEqual([
       { title: 'Software Engineer', dates: 'Apr 2024 – Nov 2026' },
-      { title: 'Junior Software Developer', dates: 'Apr 2022 – Apr 2024' },
-      { title: 'Software Developer Intern', dates: 'Jan 2022 – Apr 2022' },
+      {
+        title: 'Junior Software Developer, Software Developer Intern',
+        dates: 'Jan 2022 – Apr 2024',
+      },
     ])
   })
 
@@ -57,7 +59,7 @@ describe('ResumeView', () => {
     const wrapper = mount(ResumeView)
     const bullets = wrapper.findAll('.company .highlights li')
 
-    expect(bullets).toHaveLength(7)
+    expect(bullets).toHaveLength(9)
     bullets.forEach((bullet) => {
       expect(bullet.find('strong').exists()).toBe(true)
       expect(bullet.text()).not.toContain('**')
