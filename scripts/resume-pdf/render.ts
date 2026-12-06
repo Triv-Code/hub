@@ -50,8 +50,17 @@ const LEADING = 1.18
 /** Space above each section heading. */
 const SECTION_GAP = 7
 /** Space above each bullet. */
-const BULLET_GAP = 1.5
+const BULLET_GAP = 0.5
 const BULLET_INDENT = 12
+
+/**
+ * Turns ligatures off. Some PDF text readers drop letters where "fi", "fl" or
+ * "ff" are drawn as one glyph ("greenfield" came out as "greenfeld").
+ * fontkit takes { tag: false } to switch off a default feature, but
+ * @types/pdfkit only types the array form, which can add features and never
+ * remove them; hence the cast.
+ */
+const NO_LIGATURES = { liga: false, clig: false } as unknown as PDFKit.Mixins.OpenTypeFeatures[]
 
 interface Style {
   font: FontName
@@ -137,7 +146,11 @@ export function renderResumePdf(resume: Resume, options: RenderOptions): Promise
     const lineGap = setStyle(style)
     runs.forEach((run, i) => {
       doc.font(run.font ?? style.font)
-      const runOptions = { continued: i < runs.length - 1, link: run.link ?? null }
+      const runOptions = {
+        continued: i < runs.length - 1,
+        link: run.link ?? null,
+        features: NO_LIGATURES,
+      }
       if (i === 0) doc.text(run.text, x, top, { width, lineGap, align, ...runOptions })
       else doc.text(run.text, runOptions)
     })
