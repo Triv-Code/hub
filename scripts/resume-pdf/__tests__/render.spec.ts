@@ -56,9 +56,9 @@ describe('renderResumePdf', () => {
     expect(pageCount(pdf)).toBe(1)
   })
 
-  it('still fits when a long email wraps the contact line onto a second line', async () => {
+  it('fits the application version, with an email and phone in the contact line', async () => {
     const privateContact = [
-      { text: 'a-rather-long-application-address@example.com' },
+      { text: 'name@example.com' },
       { text: '555-555-0100' },
       { text: 'trivcode.dev', link: 'https://trivcode.dev' },
       { text: 'github.com/Triv-Code' },

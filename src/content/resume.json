@@ -38,7 +38,7 @@
         "**Pushed for and led a rebuild of scheduling logic that was silently changing users' dates.** After earlier fixes caused regressions, moved time and date logic out of the UI into three tested modules, going from zero tests to full method coverage plus ~20 user-flow scenarios.",
         "**Initiated a refactor that turned the scheduling feature into a reusable base for another team.** Saw their upcoming build would depend on it and made the case to improve it first: reworked its components to stand alone and added staleness checks that cut redundant API calls ~50%; then led 4 review rounds of their build.",
         "**Steered Product from package-based settings to a modular feature model.** Split two major features into independently configurable modules, so Product could build any sales package without engineering work.",
-        "**Designed a stackable role model within a legacy permissions system:** suite-wide read roles, write roles scoped by responsibility, and access limited to the specific device groups a user manages; co-designed the cross-team naming convention, and another product team followed the pattern.",
+        "**Designed a stackable role model within a legacy permissions system:** suite-wide read roles, write roles scoped by responsibility, and access limited by device group; every team reused the pattern with its own limits.",
         "**Built the company's first soft-delete for devices,** updating API, scheduled-worker, reporting, and UI queries to correctly include or exclude deleted records; the pattern was reused for other data models.",
         "**Designed a human-in-the-loop Claude Code workflow** with a permission allow/deny list and review gates before every commit and push; coached colleagues from light AI use toward similar workflows.",
         "**Held a paid role on the company-wide training team,** building training every department took, tracking their progress, and finding technical answers where documentation fell short."
@@ -46,11 +46,19 @@
     },
     {
       "name": "Virtual Peaker",
-      "position": "Junior Software Developer, Software Developer Intern",
+      "position": "Junior Software Developer",
+      "location": "Louisville, KY (Remote)",
+      "description": "SaaS platform utilities use to manage virtual power plant (VPP) and demand-response programs",
+      "startDate": "2022-04",
+      "endDate": "2024-04"
+    },
+    {
+      "name": "Virtual Peaker",
+      "position": "Software Developer Intern",
       "location": "Louisville, KY (Remote)",
       "description": "SaaS platform utilities use to manage virtual power plant (VPP) and demand-response programs",
       "startDate": "2022-01",
-      "endDate": "2024-04"
+      "endDate": "2022-04"
     }
   ],
   "projects": [

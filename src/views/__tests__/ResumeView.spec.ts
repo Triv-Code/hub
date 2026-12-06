@@ -36,7 +36,7 @@ describe('ResumeView', () => {
     })
   })
 
-  it('shows the company once, with each position row and its dates', () => {
+  it('shows the company once, with all three positions and their dates', () => {
     const wrapper = mount(ResumeView)
     const positions = wrapper.findAll('.position').map((position) => ({
       title: position.get('.position-title').text(),
@@ -48,10 +48,8 @@ describe('ResumeView', () => {
     ])
     expect(positions).toEqual([
       { title: 'Software Engineer', dates: 'Apr 2024 – Nov 2026' },
-      {
-        title: 'Junior Software Developer, Software Developer Intern',
-        dates: 'Jan 2022 – Apr 2024',
-      },
+      { title: 'Junior Software Developer', dates: 'Apr 2022 – Apr 2024' },
+      { title: 'Software Developer Intern', dates: 'Jan 2022 – Apr 2022' },
     ])
   })
 
