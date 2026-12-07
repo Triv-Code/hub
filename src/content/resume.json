@@ -33,15 +33,15 @@
       "startDate": "2024-04",
       "endDate": "2026-11",
       "highlights": [
-        "**Led a greenfield event-scheduling feature that replaced the legacy flow for every customer.** Wrote ~90% of the code and owned it for 2.5 years; shaped its interaction model with Product and Design, including data-driven command editors with built-in validation.",
-        "**Enabled staggered multi-device events the legacy scheduler couldn't run.** Recognized that sequencing rules could apply per device type instead of across the whole event, so each type could follow its own timeline; built and verified it, then pitched it to Product.",
-        "**Pushed for and led a rebuild of scheduling logic that was silently changing users' dates.** After earlier fixes caused regressions, moved time and date logic out of the UI into three tested modules, going from zero tests to full method coverage plus ~20 user-flow scenarios.",
+        "**Led a greenfield event-scheduling feature that replaced the previous flow for every customer.** Wrote ~90% of the code and owned it for 2.5 years; shaped its interaction model with Product and Design, including data-driven command editors with built-in validation.",
+        "**Enabled multi-device events the previous scheduler couldn't run.** Recognized that rules applied to the whole event could work at a more granular level, allowing more flexible timing; built and verified it, then pitched it to Product.",
+        "**Pushed for and led a rebuild of complex date and time logic,** making the case for a structural fix. Moved it out of the UI into three tested modules, with full method coverage plus ~20 user-flow scenarios.",
         "**Initiated a refactor that turned the scheduling feature into a reusable base for another team.** Saw their upcoming build would depend on it and made the case to improve it first: reworked its components to stand alone and added staleness checks that cut redundant API calls ~50%; then led 4 review rounds of their build.",
-        "**Steered Product from package-based settings to a modular feature model.** Split two major features into independently configurable modules, so Product could build any sales package without engineering work.",
-        "**Designed a stackable role model within a legacy permissions system:** suite-wide read roles, write roles scoped by responsibility, and access limited by device group; every team reused the pattern with its own limits.",
-        "**Built the company's first soft-delete for devices,** updating API, scheduled-worker, reporting, and UI queries to correctly include or exclude deleted records; the pattern was reused for other data models.",
+        "**Steered Product toward a modular feature model.** Split two major features into independently configurable modules, so Product could offer new combinations without engineering work.",
+        "**Designed a stackable role model within an existing permissions system,** separating broad read access from narrowly scoped write access so people could combine only the permissions they needed; every team reused the pattern with its own limits.",
+        "**Built soft-delete for devices,** updating API, scheduled-worker, reporting, and UI queries to correctly include or exclude deleted records; the pattern was reused for other data models.",
         "**Designed a human-in-the-loop Claude Code workflow** with a permission allow/deny list and review gates before every commit and push; coached colleagues from light AI use toward similar workflows.",
-        "**Held a paid role on the company-wide training team,** building training every department took, tracking their progress, and finding technical answers where documentation fell short."
+        "**Held a paid role on the company-wide training team,** building training every department took, tracking their progress, and researching answers to technical questions."
       ]
     },
     {
