@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resume } from '../resume'
 import { profile } from '../profile'
 
-// The whole resume as one string, for the privacy and NDA guards below.
+// The whole resume as one string, for the privacy guards below.
 const everything = JSON.stringify(resume)
 
 describe('resume data', () => {
@@ -15,12 +15,6 @@ describe('resume data', () => {
     it('contains no email address or phone number anywhere', () => {
       expect(everything).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/)
       expect(everything).not.toMatch(/\d{3}[-.\s]\d{3}[-.\s]\d{4}/)
-    })
-  })
-
-  describe('NDA', () => {
-    it('never mentions forecasting', () => {
-      expect(everything).not.toMatch(/forecast/i)
     })
   })
 

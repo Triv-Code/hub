@@ -56,3 +56,6 @@ hub-brief.md
 # the email and phone for application PDFs; the example may be committed.
 public/resume.pdf
 resume.private.json
+
+# Words the privacy scan blocks; CI gets them from the RESTRICTED_TERMS secret.
+restricted-terms.txt
